@@ -300,7 +300,7 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
     <div class="logo"><span class="c1" data-i18n="logo1">躲</span><span class="c2" data-i18n="logo2">兔</span><span data-i18n="logo3">貓</span></div>
     <div class="tagline" data-i18n="tagline">貓抓兔、兔抓貓——混進一群長得一模一樣的傢伙裡，別被抓到！</div>
     <div class="intro-grid">
-      <div class="intro-item"><b data-i18n="introHowT">怎麼玩</b><span data-i18n="introHow">追捕者找人，躲藏者躲藏。地圖混著一群同種 NPC，要分辨誰是真玩家。抓錯 NPC 扣 15 信譽值，扣完做數學題才能繼續抓。</span></div>
+      <div class="intro-item"><b data-i18n="introHowT">怎麼玩</b><span data-i18n="introHow">追捕者找人，躲藏者躲藏。地圖混著一群同種 NPC，要分辨誰是真玩家。抓錯 NPC 扣 30 信譽值，扣完做數學題才能繼續抓。</span></div>
       <div class="intro-item"><b data-i18n="introNumT">人數與回合</b><span data-i18n="introNum">最多 5 人，不足補機器人（只當躲藏者）。1 人你當追捕者；2 人 1 追 1 躲；3 人 1 追 2 躲；4 人 2 追 2 躲；5 人 2 追 3 躲。可選 1／3／5 回合，每回合 10 分鐘，攻守交換。</span></div>
       <div class="intro-item"><b data-i18n="introCtlT">操作</b><span data-i18n="introCtl">電腦：WASD 移動、拖曳轉視角、左鍵抓、右鍵嘲諷（躲藏者不能嘲諷）。手機：畫面自動轉橫向，把手機轉橫玩，左搖桿移動、右按鈕抓人與嘲諷。手碰到才算抓到！身邊一圈前後左右都抓得到，按抓會自動轉向最近的目標伸手。</span></div>
       <div class="intro-item"><b data-i18n="introSceneT">場景互動</b><span data-i18n="introScene">地上有貓罐頭／兔飼料，吃了跑更快。推倒箱子會發出動靜，追捕者小地圖看得到聲響位置，小心別暴露自己。</span></div>
@@ -466,7 +466,7 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
 var LANG="tw";
 var I18N={
 tw:{title:"躲兔貓",logo1:"躲",logo2:"兔",logo3:"貓",tagline:"貓抓兔、兔抓貓——混進一群長得一模一樣的傢伙裡，別被抓到！",
-introHowT:"怎麼玩",introHow:"追捕者找人，躲藏者躲藏。地圖混著一群同種 NPC，要分辨誰是真玩家。抓錯 NPC 扣 15 信譽值，扣完做數學題才能繼續抓。",
+introHowT:"怎麼玩",introHow:"追捕者找人，躲藏者躲藏。地圖混著一群同種 NPC，要分辨誰是真玩家。抓錯 NPC 扣 30 信譽值，扣完做數學題才能繼續抓。",
 introNumT:"人數與回合",introNum:"最多 5 人，不足補機器人（只當躲藏者）。1 人你當追捕者；2 人 1 追 1 躲；3 人 1 追 2 躲；4 人 2 追 2 躲；5 人 2 追 3 躲。可選 1／3／5 回合，每回合 10 分鐘，攻守交換。",
 introCtlT:"操作",introCtl:"電腦：WASD 移動、拖曳轉視角、左鍵抓；嘲諷按住右鍵不放，滑鼠移到想說的那句再放開（躲藏者不能嘲諷）。手機：畫面自動轉橫向，左搖桿移動、右邊抓人／嘲諷鍵，移動中可同時抓人、喝藥水（三指同時按沒問題）；嘲諷按住不放，手指滑到想說的那句再放開。手碰到才算抓到！身邊一圈前後左右都抓得到，按抓會自動轉向最近的目標伸手。",
 introSceneT:"場景互動",introScene:"地上有貓罐頭／兔飼料，吃了跑更快。推倒箱子會發出動靜，追捕者小地圖看得到聲響位置，小心別暴露自己。",
@@ -495,10 +495,10 @@ thPlayer:"玩家",thRole:"身分",thCoins:"金幣",yourCoins:"你的金幣：",n
 hudLeftLabel:"還沒抓到的躲藏者",cred:"信譽值",taunt:"嘲諷",tauntCancel:"取消",grab:"抓！",push:"推！",roundHud:"第 {a} / {b} 回合",
 roleSeekerChip:"追捕者・找人（{sp}）",roleHiderChip:"躲藏者・躲藏（{sp}）",cat:"貓",rabbit:"兔子",quit:"離開",quitGame:"✕ 離開",confirmQuit:"確定離開？",closeMap:"✕ 關閉地圖",penTool:"✎ 筆",eraserTool:"橡皮擦",
 minimapTitle:"點開大地圖",bigMapClose:"點一下關閉地圖",
-feedNoise:"聽到動靜！小地圖上有聲響標記",feedTaunt:"聽到嘲諷聲：{name}「{line}」",feedTauntYou:"你嘲諷：「{line}」（只有聲音）",feedWrongNpc:"{name} 抓錯 NPC，信譽值 -15",
+feedNoise:"聽到動靜！小地圖上有聲響標記",feedTaunt:"聽到嘲諷聲：{name}「{line}」",feedTauntYou:"你嘲諷：「{line}」（只有聲音）",feedWrongNpc:"{name} 抓錯 NPC，信譽值 -30",
 feedMath:"{name} 信譽值用完，正在做數學題…",feedCaught:"{a} 抓到了 {b}！",toastEatSpeed:"吃飽了！速度提升",
 toastMiss:"沒抓到，手沒碰到！再靠近一點",toastNpcInv:"抓到 NPC，但無敵藥水不扣信譽",bubbleScared:"嚇我一跳！",bubblePasser:"我只是路過的！",
-toastWrongNpc:"抓錯了！那是 NPC，信譽值 -15",toastConfuse:"對方混淆藥水生效中，抓了不算！",bubbleConfuse:"嘿嘿，混淆中抓不到",
+toastWrongNpc:"抓錯了！那是 NPC，信譽值 -30",toastConfuse:"對方混淆藥水生效中，抓了不算！",bubbleConfuse:"嘿嘿，混淆中抓不到",
 bubbleCaught:"被抓到了！",toastYouCaught:"你被抓到了！等隊友撐到時間結束，躺贏也是贏",toastYouGot:"抓到 {name} 了！",
 potionNone:"沒有{name}了（單機每回合免費各給 1 個，或去商城用金幣買）",potionOnly:"{name}是{role}專用的",potionDrink:"喝下{name}！（{d} 秒）",
 hotspotName:"熱點藥水",hotspotShort:"熱點",hotspotDesc:"小地圖上出現紅色範圍圈 10 秒，躲藏者就在圈圈範圍內的某處，但不知道確切位置、也看不出是哪一隻。追捕者專用。",
@@ -511,7 +511,7 @@ feedHiderGoal:"混進 NPC 裡躲好，撐到時間結束就贏",feedHiderNoTaunt
 toastPushCrate:"推倒了箱子，發出好大動靜！",toastNoPush:"附近沒有可以推的東西",toastHiderNoTaunt:"躲藏者不能嘲諷喔",
 toastEatCan:"吃了貓罐頭，跑更快了！",toastEatFeed:"吃了飼料，跑更快了！",you:"你",robotSuffix:"（機器人）",lobbyConnecting:"連線中…",lobbyHostWait:"你是房主！把房號 {room} 告訴朋友，請他們選「線上房間」輸入同一個房號加入。",lobbyGuestWait:"已加入房間，等房主按開始…",lobbyNeedTwo:"還差一位真人玩家才能開始（至少 2 人，防洗錢）；人數不足 5 人會補機器人躲藏者。",lobbyFull:"房間滿了，換個房號試試",lobbyStarted:"這一局已經開始了，等下一局或換個房號",connLost:"連線中斷，自動重連中…",connBack:"連線恢復了！",hostLeftMsg:"房主離開了，房間結束",playerJoined:"{name} 加入房間",playerOffline:"{name} 離線了，等待重連…",playerBack:"{name} 回來了",waitingHostNext:"等房主開始下一回合…",netErr:"連不上連線伺服器，自動重試中…（第 {n} 次）",netFail:"連線失敗，請檢查網路後重新進入房間",roomSettings:"地圖 {map}・{rounds} 回合・每回合 {min} 分鐘・最多 {n} 位真人",youTag:"（你）",hostTag:"（房主）",offlineTag:"（離線）",waitingPlayer:"等待玩家加入…",errorPrefix:"發生錯誤："},
 cn:{title:"躲兔猫",logo1:"躲",logo2:"兔",logo3:"猫",tagline:"猫抓兔、兔抓猫——混进一群长得一模一样的家伙里，别被抓到！",
-introHowT:"怎么玩",introHow:"追捕者找人，躲藏者躲藏。地图混着一群同种 NPC，要分辨谁是真玩家。抓错 NPC 扣 15 信誉值，扣完做数学题才能继续抓。",
+introHowT:"怎么玩",introHow:"追捕者找人，躲藏者躲藏。地图混着一群同种 NPC，要分辨谁是真玩家。抓错 NPC 扣 30 信誉值，扣完做数学题才能继续抓。",
 introNumT:"人数与回合",introNum:"最多 5 人，不足补机器人（只当躲藏者）。1 人你当追捕者；2 人 1 追 1 躲；3 人 1 追 2 躲；4 人 2 追 2 躲；5 人 2 追 3 躲。可选 1／3／5 回合，每回合 10 分钟，攻守交换。",
 introCtlT:"操作",introCtl:"电脑：WASD 移动、拖曳转视角、左键抓；嘲讽按住右键不放，滑鼠移到想说的那句再放开（躲藏者不能嘲讽）。手机：画面自动转横向，左摇杆移动、右抓人／嘲讽键，移动中可同时抓人、喝药水（三指同时按没问题）；嘲讽按住不放，手指滑到想说的那句再放开。手碰到才算抓到！身边一圈前后左右都抓得到，按抓会自动转向最近的目标伸手。",
 introSceneT:"场景互动",introScene:"地上有猫罐头／兔饲料，吃了跑更快。推倒箱子会发出动静，追捕者小地图看得到声响位置，小心别暴露自己。",
@@ -540,10 +540,10 @@ thPlayer:"玩家",thRole:"身分",thCoins:"金币",yourCoins:"你的金币：",n
 hudLeftLabel:"还没抓到的躲藏者",cred:"信誉值",taunt:"嘲讽",tauntCancel:"取消",grab:"抓！",push:"推！",roundHud:"第 {a} / {b} 回合",
 roleSeekerChip:"追捕者・找人（{sp}）",roleHiderChip:"躲藏者・躲藏（{sp}）",cat:"猫",rabbit:"兔子",quit:"离开",quitGame:"✕ 离开",confirmQuit:"确定离开？",closeMap:"✕ 关闭地图",penTool:"✎ 笔",eraserTool:"橡皮擦",
 minimapTitle:"点开大地图",bigMapClose:"点一下关闭地图",
-feedNoise:"听到动静！小地图上有声响标记",feedTaunt:"听到嘲讽声：{name}「{line}」",feedTauntYou:"你嘲讽：「{line}」（只有声音）",feedWrongNpc:"{name} 抓错 NPC，信誉值 -15",
+feedNoise:"听到动静！小地图上有声响标记",feedTaunt:"听到嘲讽声：{name}「{line}」",feedTauntYou:"你嘲讽：「{line}」（只有声音）",feedWrongNpc:"{name} 抓错 NPC，信誉值 -30",
 feedMath:"{name} 信誉值用完，正在做数学题…",feedCaught:"{a} 抓到了 {b}！",toastEatSpeed:"吃饱了！速度提升",
 toastMiss:"没抓到，手没碰到！再靠近一点",toastNpcInv:"抓到 NPC，但无敌药水不扣信誉",bubbleScared:"吓我一跳！",bubblePasser:"我只是路过的！",
-toastWrongNpc:"抓错了！那是 NPC，信誉值 -15",toastConfuse:"对方混淆药水生效中，抓了不算！",bubbleConfuse:"嘿嘿，混淆中抓不到",
+toastWrongNpc:"抓错了！那是 NPC，信誉值 -30",toastConfuse:"对方混淆药水生效中，抓了不算！",bubbleConfuse:"嘿嘿，混淆中抓不到",
 bubbleCaught:"被抓到了！",toastYouCaught:"你被抓到了！等队友撑到时间结束，躺赢也是赢",toastYouGot:"抓到 {name} 了！",
 potionNone:"没有{name}了（单机每回合免费各给 1 个，或去商城用金币买）",potionOnly:"{name}是{role}专用的",potionDrink:"喝下{name}！（{d} 秒）",
 hotspotName:"热点药水",hotspotShort:"热点",hotspotDesc:"小地图上出现红色范围圈 10 秒，躲藏者就在圈圈范围内的某处，但不知道确切位置、也看不出是哪一只。追捕者专用。",
@@ -556,7 +556,7 @@ feedHiderGoal:"混进 NPC 里躲好，撑到时间结束就赢",feedHiderNoTaunt
 toastPushCrate:"推倒了箱子，发出好大动静！",toastNoPush:"附近没有可以推的东西",toastHiderNoTaunt:"躲藏者不能嘲讽喔",
 toastEatCan:"吃了猫罐头，跑更快了！",toastEatFeed:"吃了饲料，跑更快了！",you:"你",robotSuffix:"（机器人）",lobbyConnecting:"连线中…",lobbyHostWait:"你是房主！把房号 {room} 告诉朋友，请他们选「线上房间」输入同一个房号加入。",lobbyGuestWait:"已加入房间，等房主按开始…",lobbyNeedTwo:"还差一位真人玩家才能开始（至少 2 人，防洗钱）；人数不足 5 人会补机器人躲藏者。",lobbyFull:"房间满了，换个房号试试",lobbyStarted:"这一局已经开始了，等下一局或换个房号",connLost:"连线中断，自动重连中…",connBack:"连线恢复了！",hostLeftMsg:"房主离开了，房间结束",playerJoined:"{name} 加入房间",playerOffline:"{name} 离线了，等待重连…",playerBack:"{name} 回来了",waitingHostNext:"等房主开始下一回合…",netErr:"连不上连线服务器，自动重试中…（第 {n} 次）",netFail:"连线失败，请检查网络后重新进入房间",roomSettings:"地图 {map}・{rounds} 回合・每回合 {min} 分钟・最多 {n} 位真人",youTag:"（你）",hostTag:"（房主）",offlineTag:"（离线）",waitingPlayer:"等待玩家加入…",errorPrefix:"发生错误："},
 en:{title:"Hide Bunny Cat",logo1:"Hide ",logo2:"Bunny ",logo3:"Cat",tagline:"Cats chase bunnies, bunnies chase cats — blend into a crowd of look-alikes and don't get caught!",
-introHowT:"How to play",introHow:"Seekers hunt, hiders hide among look-alike NPCs — spot the real players. Grabbing an NPC costs 15 reputation; at zero, solve math to keep grabbing.",
+introHowT:"How to play",introHow:"Seekers hunt, hiders hide among look-alike NPCs — spot the real players. Grabbing an NPC costs 30 reputation; at zero, solve math to keep grabbing.",
 introNumT:"Players & rounds",introNum:"Up to 5 players; robots fill empty slots (hiders only). Solo: you seek. 2P 1/1, 3P 1/2, 4P 2/2, 5P 2/3 (seekers/hiders). 1/3/5 rounds, 10 min each, sides swap.",
 introCtlT:"Controls",introCtl:"PC: WASD move, drag to look, left-click grab; hold right-click for the taunt wheel, slide to a line and release to say it (hiders can't taunt). Phone: auto-landscape, left joystick, right grab/taunt buttons — grab and drink potions while moving (three fingers at once is fine); hold taunt, slide to a line, release. Your hand must touch them! Anyone right beside you — front, back or side — can be grabbed; pressing grab auto-turns you toward the nearest target.",
 introSceneT:"World interactions",introScene:"Cat food / bunny feed makes you faster. Knocking crates makes noise seekers see on the minimap — don't give yourself away.",
@@ -585,10 +585,10 @@ thPlayer:"Player",thRole:"Role",thCoins:"Coins",yourCoins:"Your coins: ",nextRou
 hudLeftLabel:"Hiders still free",cred:"Reputation",taunt:"Taunt",tauntCancel:"Cancel",grab:"Grab!",push:"Push!",roundHud:"Round {a} / {b}",
 roleSeekerChip:"Seeker · Hunting ({sp})",roleHiderChip:"Hider · Hiding ({sp})",cat:"Cat",rabbit:"Bunny",quit:"Leave",quitGame:"✕ Leave",confirmQuit:"Leave for sure?",closeMap:"✕ Close map",penTool:"✎ Pen",eraserTool:"Eraser",
 minimapTitle:"Tap to open big map",bigMapClose:"Tap to close map",
-feedNoise:"You hear something! Noise marker on the minimap",feedTaunt:"You hear a taunt: {name} \"{line}\"",feedTauntYou:"You taunt: \"{line}\" (sound only)",feedWrongNpc:"{name} grabbed an NPC, reputation -15",
+feedNoise:"You hear something! Noise marker on the minimap",feedTaunt:"You hear a taunt: {name} \"{line}\"",feedTauntYou:"You taunt: \"{line}\" (sound only)",feedWrongNpc:"{name} grabbed an NPC, reputation -30",
 feedMath:"{name} ran out of reputation and is doing math…",feedCaught:"{a} caught {b}!",toastEatSpeed:"Yum! Speed up",
 toastMiss:"Missed — your hand didn't touch! Get closer",toastNpcInv:"That was an NPC, but invincibility saves your reputation",bubbleScared:"You scared me!",bubblePasser:"I'm just passing by!",
-toastWrongNpc:"Wrong one! That's an NPC, reputation -15",toastConfuse:"Their confuse potion is active — that grab doesn't count!",bubbleConfuse:"Hehe, too confused to catch",
+toastWrongNpc:"Wrong one! That's an NPC, reputation -30",toastConfuse:"Their confuse potion is active — that grab doesn't count!",bubbleConfuse:"Hehe, too confused to catch",
 bubbleCaught:"Got caught!",toastYouCaught:"You got caught! Hope your team lasts until time runs out",toastYouGot:"You caught {name}!",
 potionNone:"No {name} left (solo gives 1 free of each per round, or buy with coins in the shop)",potionOnly:"{name} is for {role}s only",potionDrink:"Drank {name}! ({d}s)",
 hotspotName:"Hotspot Potion",hotspotShort:"Hotspot",hotspotDesc:"Shows a red area circle on the minimap for 10 seconds — a hider is somewhere inside it, but not exactly where, and not which one. Seekers only.",
@@ -994,7 +994,8 @@ function spawnActor(opts){
    name:opts.name||pick(curNames()),caught:false,cred:100,
    tx:spot.x,tz:spot.z,wait:rand(0,1.5),walkPhase:rand(0,6),grabCd:0,grabAnim:0,grabFaceT:0,
    eatT:0,speedBoost:0,invisible:0,confuse:0,invincible:0,hotspot:0,
-   tauntCd:rand(6,16),fleeT:0,fleeDirX:null,fleeDirZ:null,fleeMul:null,fleeRetarget:0,fleePause:0,
+   tauntCd:rand(6,16),fleeT:0,fleeing:false,fleeDirX:null,fleeDirZ:null,fleeMul:null,fleePause:0,
+   fleeBiasTo:rand(-.5,.5),fleeBiasT:rand(0,3),fleeSide:0,fleeStuck:0,fleeDesX:null,fleeDesZ:null,fleeAnchor:null,fleeAnchorTo:null,
    think:rand(0,.3),target:null,coins:0,stuck:0,lastX:spot.x,lastZ:spot.z};
  actors.push(a);return a;
 }
@@ -1091,11 +1092,17 @@ function spawnFoods(species,spots){
 
 function nearestSeeker(a){var best=null,bd=1e9;actors.forEach(function(o){if(o.role==="seeker"&&!o.caught){var d=dist2d(a,o);if(d<bd){bd=d;best=o}}});return{actor:best,d:bd}}
 function wanderTarget(a){var p=freeSpot(0);a.tx=p.x;a.tz=p.z;a.wait=0}
+function fleeBlocked(px,pz){ /* 逃跑探測點是否撞牆/撞障礙 */
+ if(Math.abs(px)>WORLD-2.2||Math.abs(pz)>WORLD-2.2)return true;
+ for(var i=0;i<obstacles.length;i++){var o=obstacles[i];
+   if(Math.abs(px-o.x)<o.hw+1&&Math.abs(pz-o.z)<o.hd+1)return true}
+ return false;
+}
 function aiThink(a,dt){
  a.think-=dt;
  var isHiderSide=a.role==="hider";
- // eating food nearby (hider species incl NPC)
- if(isHiderSide&&a.eatT<=0){
+ // eating food nearby (hider species incl NPC)；被追貼近時不停下吃，免得一眼被認出
+ if(isHiderSide&&a.eatT<=0&&!(a.kind!=="npc"&&a.fleeing&&nearestSeeker(a).d<8.5)){
    for(var i=0;i<foods.length;i++){var f=foods[i];
      if(f.active&&Math.hypot(a.x-f.x,a.z-f.z)<.95){
        a.eatT=1.1;f.active=false;f.respawn=rand(9,16);f.group.visible=false;
@@ -1131,64 +1138,103 @@ function aiThink(a,dt){
  // hider-side AI (robot / sim hider / npc decoy)
  var ns=nearestSeeker(a);
  var fleeDist=a.kind==="npc"?0:(a.kind==="robot"?12.5:13);
- if(a.kind!=="npc"&&ns.actor&&ns.d<fleeDist&&a.confuse<=0){
+ /* 遲滯：進逃跑 <12.5、退出 >17，避免距離在邊界來回時反覆切換模式、目標亂跳甩頭 */
+ if(a.kind!=="npc"&&ns.actor&&a.confuse<=0){
+   if(!a.fleeing&&ns.d<fleeDist)a.fleeing=true;
+   else if(a.fleeing&&ns.d>fleeDist+4.5)a.fleeing=false;
+ }else a.fleeing=false;
+ if(a.fleeing){
    /* 自然逃跑（單機 robot/sim、聯機 robot 共用，房主端跑 aiThink）：
-      不規律左右蛇行。像 NPC 一樣選一個目的地走過去——偏向遠離追捕者，
-      優先混入 NPC 群、偶爾去吃東西或短暫停下裝沒事，幾秒才換一次目標；
-      轉向平滑，速度隨距離漸進：還遠時接近 NPC 步速，貼身才明顯加快。 */
+      連續轉向，不選目的地。逃跑方向 = 遠離追捕者 ± 一個緩慢漂移的個人偏角，
+      轉向有速率上限，路徑是平滑弧線；貼牆/撞障礙沿切線滑行並黏住同一邊，
+      不貼牆左右扭；還遠時輕輕往 NPC 群靠、偶爾停下裝沒事。 */
    a.fleeT=1;a.wait=0;
    var ax=a.x-ns.actor.x,az=a.z-ns.actor.z;
    var al=Math.hypot(ax,az)||1;ax/=al;az/=al;
-   if(ns.d<5.5)a.fleePause=0; /* 追捕者貼近就別再裝沒事 */
+   if(ns.d<6)a.fleePause=0; /* 追捕者貼近就別再裝沒事 */
    if(a.fleePause>0){a.fleePause-=dt;a.speed=0;return}
-   a.fleeRetarget-=dt;
-   if(a.fleeRetarget<=0||Math.hypot(a.x-a.tx,a.z-a.tz)<1.4){
-     a.fleeRetarget=rand(1.8,3.4);
-     var picked=false,roll=Math.random();
-     if(ns.d>6&&roll<.22){ /* 偶爾去吃附近的食物，像 NPC 一樣停下吃 */
-       var nearFood=foods.filter(function(f){return f.active&&Math.hypot(f.x-a.x,f.z-a.z)<15&&
-         ((f.x-a.x)*ax+(f.z-a.z)*az)>-3});
-       if(nearFood.length){var nf=pick(nearFood);a.tx=nf.x;a.tz=nf.z;picked=true}
-     }
-     if(!picked&&roll<.64){ /* 混入 NPC 群：走到逃跑方向那側某隻 NPC 附近 */
-       var crowd=actors.filter(function(o){if(o.kind!=="npc"||o.caught)return false;
-         var dx=o.x-a.x,dz=o.z-a.z,d=Math.hypot(dx,dz);
-         return d>3.5&&d<24&&(dx*ax+dz*az)/(d||1)>-.15});
-       if(crowd.length){var mate=pick(crowd);
-         a.tx=clamp(mate.x+rand(-2.6,2.6),-WORLD+3,WORLD-3);
-         a.tz=clamp(mate.z+rand(-2.6,2.6),-WORLD+3,WORLD-3);picked=true}
-     }
-     if(!picked){ /* 隨機方向：遠離追捕者 ±65° 內任選，距離也隨機 */
-       var ang=Math.atan2(ax,az)+rand(-1.15,1.15),fd=rand(9,18);
-       a.tx=clamp(a.x+Math.sin(ang)*fd,-WORLD+3,WORLD-3);
-       a.tz=clamp(a.z+Math.cos(ang)*fd,-WORLD+3,WORLD-3);
-     }
-     if(ns.d>9&&Math.random()<.1)a.fleePause=rand(.4,.9); /* 偶爾停下裝沒事 */
+   /* 錨定逃跑方向：認一個方向直跑（像 NPC 往目的地走），每 4–7 秒才緩緩
+      重新瞄準「遠離追捕者 ± 個人偏角」；偏角若一直相對遠離方向旋轉，
+      機器人會永遠繞圈。追捕者跑到正前方時立刻重新瞄準。 */
+   var awayAng=Math.atan2(ax,az);
+   if(a.fleeAnchor===null){a.fleeAnchor=awayAng+a.fleeBiasTo;a.fleeAnchorTo=a.fleeAnchor}
+   a.fleeBiasT-=dt;
+   if(a.fleeBiasT<=0){a.fleeBiasT=rand(4,7);
+     a.fleeBiasTo=clamp(a.fleeBiasTo+rand(-.4,.4),-.6,.6);
+     a.fleeAnchorTo=awayAng+a.fleeBiasTo;
+     if(ns.d>10&&Math.random()<.08)a.fleePause=rand(.4,.9); /* 偶爾停下裝沒事 */}
+   var anchorDiff=((awayAng-a.fleeAnchor+Math.PI*3)%(Math.PI*2))-Math.PI;
+   if(Math.abs(anchorDiff)>1.75)a.fleeAnchorTo=awayAng+a.fleeBiasTo; /* 追捕者到正前方了 */
+   var toDiff=((a.fleeAnchorTo-a.fleeAnchor+Math.PI*3)%(Math.PI*2))-Math.PI;
+   a.fleeAnchor+=toDiff*Math.min(1,dt*(Math.abs(anchorDiff)>1.75?1.4:.35));
+   var dx=Math.sin(a.fleeAnchor),dz=Math.cos(a.fleeAnchor);
+   if(ns.d>7){ /* 還遠時輕輕往前方 NPC 群靠，混進去；權重小，不會甩頭 */
+     var cx=0,cz=0,cn=0;
+     actors.forEach(function(o){if(o.kind==="npc"&&!o.caught){
+       var ox=o.x-a.x,oz=o.z-a.z,od=Math.hypot(ox,oz);
+       if(od>2&&od<18&&(ox*dx+oz*dz)/(od||1)>.25){cx+=ox/od;cz+=oz/od;cn++}}});
+     if(cn){dx+=cx/cn*.35;dz+=cz/cn*.35;var dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl}
    }
-   /* 平滑轉向目的地，不左右抖動 */
-   var gx=a.tx-a.x,gz=a.tz-a.z,gl=Math.hypot(gx,gz)||1;gx/=gl;gz/=gl;
-   if(a.fleeDirX===null){a.fleeDirX=gx;a.fleeDirZ=gz}
-   var turn=Math.min(1,dt*2.2);
-   a.fleeDirX+=(gx-a.fleeDirX)*turn;a.fleeDirZ+=(gz-a.fleeDirZ)*turn;
-   var fl=Math.hypot(a.fleeDirX,a.fleeDirZ)||1;a.fleeDirX/=fl;a.fleeDirZ/=fl;
-   /* 速度漸進不突然加速：還遠時只比平常走路快一點（.86 倍，平常遊走 .78 倍，
-      加速不明顯），貼身才慢慢到約 .98 倍全速；目前倍率平滑追趕目標倍率 */
+   /* 避牆/避障：前方探測被擋就沿切線滑行，選邊後黏住同一邊直到脫困 */
+   if(fleeBlocked(a.x+dx*3.2,a.z+dz*3.2)||fleeBlocked(a.x+dx*1.8,a.z+dz*1.8)){
+     if(!a.fleeSide){
+       var curx=a.fleeDirX!==null?a.fleeDirX:dx,curz=a.fleeDirZ!==null?a.fleeDirZ:dz;
+       a.fleeSide=((dz*curx-dx*curz)+(dz*ax-dx*az))>=0?1:-1;
+     }
+     var tx=dz*a.fleeSide,tz=-dx*a.fleeSide;
+     dx=dx*.35+tx*1.15;dz=dz*.35+tz*1.15;
+     var dl2=Math.hypot(dx,dz)||1;dx/=dl2;dz/=dl2;
+   }else a.fleeSide=0;
+   /* 期望方向先低通：追捕者在身邊繞時，遠離方向不會跟著瞬間旋轉，
+      機器人像 NPC 一樣認一個方向直走、緩緩修正，不繞圈不左右蛇行 */
+   if(a.fleeDesX===null){a.fleeDesX=dx;a.fleeDesZ=dz}
+   var desK=Math.min(1,dt*(ns.d<3.5?.8:(ns.d<6?1.8:1.1))); /* 貼身時認方向直跑，不追著遠離方向左右扭 */
+   a.fleeDesX+=(dx-a.fleeDesX)*desK;a.fleeDesZ+=(dz-a.fleeDesZ)*desK;
+   var ddl=Math.hypot(a.fleeDesX,a.fleeDesZ)||1;a.fleeDesX/=ddl;a.fleeDesZ/=ddl;
+   /* 轉向速率上限：貼身約 57°/s、遠約 26°/s，平滑弧線；
+      剛開始逃跑從目前朝向慢慢轉過去，不瞬間甩頭 */
+   if(a.fleeDirX===null){a.fleeDirX=Math.sin(a.heading);a.fleeDirZ=Math.cos(a.heading)}
+   var curAng=Math.atan2(a.fleeDirX,a.fleeDirZ),desAng=Math.atan2(a.fleeDesX,a.fleeDesZ);
+   var diff=((desAng-curAng+Math.PI*3)%(Math.PI*2))-Math.PI;
+   var maxTurn=(ns.d<5?.85:(ns.d<8?.7:.45))*dt;
+   var na=curAng+clamp(diff,-maxTurn,maxTurn);
+   a.fleeDirX=Math.sin(na);a.fleeDirZ=Math.cos(na);
+   /* 速度漸進不突然加速：還遠時只比平常遊走（.78 倍）快一點，
+      貼身才慢慢到約 .98 倍全速；目前倍率平滑追趕目標倍率 */
    var closeness=clamp(1-ns.d/fleeDist,0,1);
    var targetMul=.86+.12*Math.pow(closeness,1.5);
-   if(a.fleeMul===null)a.fleeMul=.86;
+   if(a.fleeMul===null)a.fleeMul=.78;
    a.fleeMul+=(targetMul-a.fleeMul)*Math.min(1,dt*1.6);
+   var ox2=a.x,oz2=a.z;
    moveActor(a,a.fleeDirX,a.fleeDirZ,dt,a.fleeMul);
+   /* 卡住保險：有速度卻幾乎沒位移（貼牆/卡障礙）就把偏角往滑行邊推開 */
+   var moved=Math.hypot(a.x-ox2,a.z-oz2),expect=actorSpeed(a)*a.fleeMul*dt;
+   if(expect>.01&&moved<expect*.35){a.fleeStuck+=dt;
+     if(a.fleeStuck>.35){a.fleeStuck=0;if(!a.fleeSide)a.fleeSide=Math.random()<.5?1:-1;
+       a.fleeBiasTo=clamp(a.fleeBiasTo+a.fleeSide*1.1,-1.4,1.4);a.fleeAnchorTo=Math.atan2(ax,az)+a.fleeBiasTo}}
+   else a.fleeStuck=0;
+   a.tx=a.x+a.fleeDirX*10;a.tz=a.z+a.fleeDirZ*10;
    return;
  }
- /* 沒被追：重置逃跑平滑狀態，下次被追從 NPC 步速慢慢加速 */
- a.fleeMul=null;a.fleeDirX=null;a.fleeDirZ=null;a.fleeRetarget=0;a.fleePause=0;
+ /* 退出逃跑：沿目前方向繼續直走一段再遊走，不突然轉向；重置平滑狀態 */
+ if(a.fleeDirX!==null){a.tx=a.x+a.fleeDirX*12;a.tz=a.z+a.fleeDirZ*12;a.wait=0;
+   a.think=Math.max(a.think,rand(2,3.5))}
+ a.fleeMul=null;a.fleeDirX=null;a.fleeDirZ=null;a.fleeDesX=null;a.fleeDesZ=null;a.fleeAnchor=null;a.fleeAnchorTo=null;a.fleePause=0;a.fleeSide=0;a.fleeStuck=0;
  // occasionally head to food
  if(a.think<=0){
    a.think=rand(1.2,2.6);
    if(Math.random()<.34){
      var avail=foods.filter(function(f){return f.active});
+     if(a.kind!=="npc"&&avail.length){ /* 機器人優先往前方食物走，不突然回頭 */
+       var hx=Math.sin(a.heading),hz=Math.cos(a.heading);
+       var front=avail.filter(function(f){var fx=f.x-a.x,fz=f.z-a.z,fl=Math.hypot(fx,fz)||1;
+         return (fx*hx+fz*hz)/fl>-.2});
+       if(front.length)avail=front;
+     }
      if(avail.length){var f2=pick(avail);a.tx=f2.x;a.tz=f2.z;a.wait=0}
-   }else if(Math.random()<.72){wanderTarget(a)}
+   }else if(Math.random()<.72){wanderTarget(a);
+     if(a.kind!=="npc"){var wx=a.tx-a.x,wz=a.tz-a.z,wl=Math.hypot(wx,wz)||1;
+       if((wx*Math.sin(a.heading)+wz*Math.cos(a.heading))/wl<-.25)wanderTarget(a)}}
  }
  if(a.wait>0){a.wait-=dt;a.speed=0;
    // idle look around
@@ -1255,7 +1301,7 @@ function tryGrab(a){
  if(!best){grabFeedback(a,"miss",null);return}
  if(best.kind==="npc"){
    if(a.invincible>0){netBubble(best,"bubbleScared");grabFeedback(a,"npcInv",best);return}
-   a.cred-=15;SFX.wrong();netBubble(best,"bubblePasser");
+   a.cred-=30;SFX.wrong();netBubble(best,"bubblePasser");
    best.tx=best.x+rand(-14,14);best.tz=best.z+rand(-14,14);best.wait=0;
    grabFeedback(a,"npc",best);
    if(a!==player){feed(t("feedWrongNpc",{name:a.name}));
