@@ -691,7 +691,7 @@ function initThree(){
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance",failIfMajorPerformanceCaveat:false});
  curPixelRatio=maxPixelRatio();renderer.setPixelRatio(curPixelRatio);
  var vs=viewSize();renderer.setSize(vs.w,vs.h);
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
  $("scene").appendChild(renderer.domElement);
@@ -750,7 +750,7 @@ function buildWorld(mapId,seed){
  for(var qx=-1;qx<=1;qx+=2)for(var qz=-1;qz<=1;qz+=2){
    for(var i=0;i<3;i++)for(var j=0;j<3;j++){
      if(i===0&&j===0)continue; // keep plaza corner open
-     if(Math.random()<.16)continue;
+     if(RNG()<.16)continue; /* 用種子亂數：線上所有人建出同一張地圖 */
      var bx=qx*(14+i*13)+rand(-1,1),bz=qz*(14+j*13)+rand(-1,1);
      blocks.push([bx,bz]);
    }
@@ -760,8 +760,8 @@ function buildWorld(mapId,seed){
    var col=mapId==="harbor"?pick([0xf6bd60,0xf7ede2,0x84a98c,0xf28482,0x7fb3d5,0xf2cc8f]):pick(palette);
    var bld=box(w,h,dep,col,b[0],h/2,b[1]);
    box(w+.7,.5,dep+.7,mapId==="night"?0x5a4a6a:0xb5654a,b[0],h+.25,b[1]); // roof slab
-   if(Math.random()<.6)box(w*.4,1.1,dep*.4,0xd8cfc0,b[0]+rand(-1.5,1.5),h+.9,b[1]+rand(-1.5,1.5)); // rooftop box / water tank base
-   if(Math.random()<.45)cyl(.8,.8,1.2,0xcfd8dc,b[0]+rand(-2,2),h+1.1,b[1]+rand(-2,2),worldGroup,12);
+   if(RNG()<.6)box(w*.4,1.1,dep*.4,0xd8cfc0,b[0]+rand(-1.5,1.5),h+.9,b[1]+rand(-1.5,1.5)); // rooftop box / water tank base
+   if(RNG()<.45)cyl(.8,.8,1.2,0xcfd8dc,b[0]+rand(-2,2),h+1.1,b[1]+rand(-2,2),worldGroup,12);
    addObstacle(b[0],b[1],w/2+.25,dep/2+.25);
    // windows on street-facing sides
    var faceX=b[0]>0?-1:1,faceZ=b[1]>0?-1:1;
@@ -823,7 +823,7 @@ function buildWorld(mapId,seed){
  });
  // scooters parked along streets
  for(var si=0;si<10;si++){
-   var along=pick([-1,1])*rand(13,38),side=pick([-1,1])*6.9,horiz=Math.random()<.5;
+   var along=pick([-1,1])*rand(13,38),side=pick([-1,1])*6.9,horiz=RNG()<.5;
    var sc=new THREE.Group();sc.position.set(horiz?along:side,0,horiz?side:along);sc.rotation.y=horiz?(side>0?0:Math.PI):(side>0?Math.PI/2:-Math.PI/2);
    worldGroup.add(sc);
    var bodyCol=pick([0xe76f51,0x2a9d8f,0xf4b942,0x6d8ea0,0xf2f2f2,0xd1495b]);
@@ -917,7 +917,7 @@ function makeAnimal(species,color,isSeeker){
      for(var w=0;w<2;w++){var wh=box(.34,.016,.016,0xffffff,s*.42,-.08-w*.07,.42,headG,false);wh.rotation.z=s*(.12-w*.18)}
      // stripes on head for some
    });
-   if(Math.random()<.55){for(var st2=-1;st2<=1;st2++){var stripe=box(.07,.16,.05,0x000000,st2*.16,.4,.3,headG,false);stripe.material=new THREE.MeshStandardMaterial({color:color,roughness:.9});stripe.material.color.multiplyScalar(.62);stripe.rotation.x=-.5}}
+   if(((color>>4)%10)<6){for(var st2=-1;st2<=1;st2++){var stripe=box(.07,.16,.05,0x000000,st2*.16,.4,.3,headG,false);stripe.material=new THREE.MeshStandardMaterial({color:color,roughness:.9});stripe.material.color.multiplyScalar(.62);stripe.rotation.x=-.5}}
  }else{
    [-1,1].forEach(function(s){
      var earG=new THREE.Group();earG.position.set(s*.2,.36,-.04);earG.rotation.z=-s*.14;headG.add(earG);
@@ -1001,16 +1001,31 @@ function spawnActor(opts){
 }
 function actorSpeed(a){
  var base=a.role==="seeker"?6.4:6.0;
- if(a.kind==="npc")base=3.1;
+ if(a.kind==="npc"||a.confuse>0)base=3.1; /* 混淆中用 NPC 速度，完全混進 NPC 群 */
  if(a.speedBoost>0)base*=1.55;
  return base;
+}
+function hitsObstacle(x,z,r){
+ if(Math.abs(x)>WORLD||Math.abs(z)>WORLD)return true;
+ for(var i=0;i<obstacles.length;i++){var o=obstacles[i];
+   if(Math.abs(x-o.x)<o.hw+r&&Math.abs(z-o.z)<o.hd+r)return true}
+ return false;
 }
 function moveActor(a,dx,dz,dt,speedMul){
  var len=Math.hypot(dx,dz);if(len<.001){a.speed=0;return}
  dx/=len;dz/=len;
  var sp=actorSpeed(a)*(speedMul||1);
- var pos={x:a.x+dx*sp*dt,z:a.z+dz*sp*dt};
- collide(pos,.55);
+ /* 分軸碰撞：先走 x 再走 z，被牆擋住的那軸停下、另一軸沿牆滑行。
+    舊的推出式碰撞在貼牆/牆角會把角色往反方向彈，看起來像左右扭動蛇行。 */
+ var pos={x:a.x,z:a.z};
+ if(hitsObstacle(a.x,a.z,.55)){ /* 出生點卡在障礙裡才用推出式脫困 */
+   pos={x:a.x+dx*sp*dt,z:a.z+dz*sp*dt};collide(pos,.55);
+ }else{
+   var nx=clamp(a.x+dx*sp*dt,-WORLD,WORLD);
+   if(!hitsObstacle(nx,a.z,.55))pos.x=nx;
+   var nz=clamp(a.z+dz*sp*dt,-WORLD,WORLD);
+   if(!hitsObstacle(pos.x,nz,.55))pos.z=nz;
+ }
  // push crates（線上客人端不推：箱子位置以房主快照為準，避免兩邊不一致）
  if(!(typeof isGuest==="function"&&isGuest()))crates.forEach(function(c){
    var ddx=pos.x-c.x,ddz=pos.z-c.z,d=Math.hypot(ddx,ddz);
@@ -1067,7 +1082,9 @@ function animateActor(a,t,dt){
  a.rig.head.rotation.z=moving?Math.sin(a.walkPhase)*.06:Math.sin(t*1.3+a.walkPhase)*.05;
  if(a.rig.species==="cat"&&a.rig.tail.rotation!==undefined)a.rig.tail.rotation.y=Math.sin(t*2.6+a.walkPhase)*.4;
  if(a.eatT>0){a.rig.head.rotation.x=.65;g.position.y=-.08}else a.rig.head.rotation.x=0;
- // invisible
+ // invisible：對手追捕者完全看不到（連影子/對話框都不露），自己與隊友看半透明
+ var hideFromMe=a.invisible>0&&player&&player.role==="seeker"&&a!==player;
+ g.visible=!hideFromMe;
  var targetOp=a.invisible>0?.13:1;
  if(a._op!==targetOp){a._op=targetOp;g.traverse(function(o){if(o.isMesh){if(!o.userData.m0)o.userData.m0=o.material;o.material=targetOp<1?ghostMat(o.userData.m0):o.userData.m0}})}
  if(a.bubble.sprite.visible&&performance.now()/1000>a.bubble.until)a.bubble.sprite.visible=false;
@@ -1106,7 +1123,7 @@ function aiThink(a,dt){
    for(var i=0;i<foods.length;i++){var f=foods[i];
      if(f.active&&Math.hypot(a.x-f.x,a.z-f.z)<.95){
        a.eatT=1.1;f.active=false;f.respawn=rand(9,16);f.group.visible=false;
-       a.speedBoost=Math.max(a.speedBoost,2.2);SFX.eat();
+       a.speedBoost=Math.max(a.speedBoost,2.2);if(state.playing)SFX.eat();
        if(a===player){toast(t("toastEatSpeed")); }
        else if(a.kind==="remote"&&typeof isHost==="function"&&isHost())netSendTo(a.entryId,{t:"ev",ev:"eat",species:a.species});
        break;
@@ -1248,7 +1265,7 @@ function aiThink(a,dt){
  if(a.kind!=="npc"){
    a.tauntCd-=dt;
    if(a.tauntCd<=0){a.tauntCd=rand(11,22);
-     if(ns.actor&&ns.d<30){var tidx=randi(0,tauntsHider().length-1),line=tauntsHider()[tidx];SFX.taunt(); /* 嘲諷只有聲音，頭上不出現對話框，不暴露位置 */
+     if(ns.actor&&ns.d<30){var tidx=randi(0,tauntsHider().length-1),line=tauntsHider()[tidx];if(state.playing)SFX.taunt(); /* 嘲諷只有聲音，頭上不出現對話框，不暴露位置 */
        if(player&&player.role==="seeker")feed(t("feedTaunt",{name:a.name,line:line}));
        if(typeof isHost==="function"&&isHost())netBroadcast({t:"ev",ev:"taunt",role:"hider",idx:tidx,aId:a.entryId});
        actors.forEach(function(o){if(o.role==="seeker"&&o.kind==="sim"){o.tx=a.x+rand(-13,13);o.tz=a.z+rand(-13,13)}}); /* AI 也只知道大概範圍 */
@@ -1289,7 +1306,7 @@ function tryGrab(a){
  /* 按抓一定伸手：抓空揮空、冷卻中連按也照樣伸手（只是不重複判定）。
     有目標時自動轉向最近的目標，手伸過去碰向他 */
  a.grabAnim=1;
- if(best){
+ if(best&&best.invisible<=0){ /* 隱形中的目標不自動轉向，免得朝向洩露位置 */
    a.heading=Math.atan2(best.x-a.x,best.z-a.z);
    a.grabFaceT=.5;
    a.rig.group.rotation.y=a.heading;
@@ -1375,7 +1392,7 @@ function applyPotionBuff(a,id){
  return true;
 }
 function usePotion(id){
- if(!state.playing||state.over||state.paused)return;
+ if(!state.playing||state.over||state.paused||!player||player.caught)return;
  var p=POTIONS.filter(function(x){return x.id===id})[0];
  if(potionCount(id)<=0){toast(t("potionNone",{name:t(p.id+"Name")}));return}
  if(p.role!=="both"&&p.role!==player.role){toast(t("potionOnly",{name:t(p.id+"Name"),role:t(p.role==="seeker"?"seeker":"hider")}));return}
@@ -1415,11 +1432,13 @@ function renderPotionBar(){
    wrap.appendChild(b);
  });
 }
+var buffCache="";
 function renderBuffs(){
- var wrap=$("buffs");wrap.innerHTML="";
  if(!player)return;
  var list=[["hotspot",t("hotspotShort"),player.hotspot],["speed",t("speedShort"),player.speedBoost],["invisible",t("invisibleShort"),player.invisible],["confuse",t("confuseShort"),player.confuse],["invincible",t("invincibleShort"),player.invincible]];
- list.forEach(function(x){if(x[2]>0){var d=document.createElement("div");d.className="buff";d.textContent=x[1]+" "+Math.ceil(x[2])+"s";wrap.appendChild(d)}});
+ var html=list.filter(function(x){return x[2]>0}).map(function(x){
+   return '<div class="buff">'+x[1]+" "+Math.ceil(x[2])+"s</div>"}).join("");
+ if(html!==buffCache){buffCache=html;$("buffs").innerHTML=html}
 }
 
 /* ================= match / round setup ================= */
@@ -1546,6 +1565,7 @@ function applyRoundSetup(setup,worldReady){
  if(player.role==="hider")feed(t("feedHiderNoTaunt"));
 }
 function startRound(){
+ NET.lastResult=null; /* 新回合開始，舊結算作廢（重連的人不要拿到上一回合結果） */
  var setup=makeRoundSetup();
  applyRoundSetup(setup,true);
  if(typeof isHost==="function"&&isHost())netBroadcast({t:"start",setup:setup});
@@ -1609,7 +1629,7 @@ function drawMap(canvas,big){
  var plaza=P(0,0);g.fillStyle="#e8dcc0";g.beginPath();g.arc(plaza.x,plaza.y,8.5*sc,0,7);g.fill();
  obstacles.forEach(function(o){if(o.hw>2)rect(o.x,o.z,o.hw,o.hd,"#a8b0ba")});
  foods.forEach(function(f){if(f.active)dot(f.x,f.z,big?5:3.5,"#e76f51",false)});
- noiseMarks.forEach(function(n){
+ if(player.role==="seeker")noiseMarks.forEach(function(n){
    var q=P(n.x,n.z),m=14;q={x:clamp(q.x,m,S-m),y:clamp(q.y,m,S-m)};
    g.strokeStyle="rgba(230,110,40,"+clamp(n.t/3.2,0,1)+")";g.lineWidth=big?5:4;
    g.beginPath();g.arc(q.x,q.y,(big?18:12)*(1.6-n.t/3.2*.6),0,7);g.stroke()});
@@ -1668,6 +1688,7 @@ addEventListener("keydown",function(e){
    if(openTauntWheel(clientToLocal(sc.x,sc.y),{x:sc.x,y:sc.y},"key-t","key"))updateTauntWheel(sc.x,sc.y);
  }
 });
+addEventListener("blur",function(){keys={};if(resetTouchControls)resetTouchControls()});
 addEventListener("keyup",function(e){
  keys[e.key.toLowerCase()]=false;
  if(e.key.toLowerCase()==="t"&&tauntWheel.open&&tauntWheel.source==="key")closeTauntWheel(true);
@@ -2262,6 +2283,11 @@ function bindGuestConn(c){
  c.on("close",function(){
    if(entry&&entry.conn===c){
      entry.conn=null;
+     if(!NET.started){ /* 大廳階段斷線就釋放名額，不要佔著房間讓別人進不來 */
+       NET.entries=NET.entries.filter(function(e){return e!==entry});
+       renderLobby();netBroadcast({t:"lobby",entries:serializeEntries(),settings:NET.settings,nameOrder:NET.nameOrder,nameCounter:NET.nameCounter});
+       return;
+     }
      if(entry.connected){
        entry.connected=false;
        if(NET.started&&state.playing){feed(t("playerOffline",{name:entryName({kind:"remote",nameIdx:entry.nameIdx})}));
@@ -2384,12 +2410,14 @@ function handleGuestMsg(msg){
  }
 }
 function applyResult(msg){
+ if(msg.round<state.round)return; /* 舊回合的結算（重連時房主還留著）不要套用到新回合 */
  if(NET.resultRound===msg.round&&state.over)return;
  NET.resultRound=msg.round;state.over=true;
  var seekerWin=msg.winner==="seeker",reward=num(msg.reward);
  roster.forEach(function(e){if(msg.coins&&msg.coins[e.id]!=null)e.coins=num(msg.coins[e.id])});
  var iWon=player&&(player.role==="seeker")===seekerWin;
- if(iWon)state.coins+=reward;
+ var awardKey=((NET.currentSetup&&NET.currentSetup.seed)||"")+":"+msg.round;
+ if(iWon&&NET.awardedKey!==awardKey){NET.awardedKey=awardKey;state.coins+=reward} /* 重連不重複發金幣 */
  if(iWon)SFX.win();else SFX.lose();
  setTimeout(function(){if(player)showResult(seekerWin,reward)},900);
 }
@@ -2555,7 +2583,7 @@ function loop(now){
  try{
   decorAnims.forEach(function(f){f(t,dt)});
   // crates physics（線上客人端箱子位置以房主快照為準）
-  if(!isGuest())crates.forEach(function(c){
+  if(!isGuest()&&!(state.playing&&state.paused&&!isOnline()))crates.forEach(function(c){
     if(c.noiseCd>0)c.noiseCd-=dt;
     c.x+=c.vx*dt;c.z+=c.vz*dt;c.vx*=.9;c.vz*=.9;
     var p={x:c.x,z:c.z};collide(p,.6);c.x=p.x;c.z=p.z;
@@ -2618,6 +2646,11 @@ function loop(now){
     var cz=player.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist;
     var cy=1.6+Math.sin(camPitch)*camDist;
     camera.position.lerp(new THREE.Vector3(cx,cy,cz),Math.min(1,dt*9));
+    camera.lookAt(player.x,1.5,player.z);
+  }else if(state.playing&&state.paused&&player){
+    /* 單機做數學題：整個世界凍結（躲藏者不趁機跑掉），鏡頭停在玩家身上 */
+    camera.position.lerp(new THREE.Vector3(player.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,
+      1.6+Math.sin(camPitch)*camDist,player.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist),Math.min(1,dt*9));
     camera.lookAt(player.x,1.5,player.z);
   }else{
     // menu backdrop: animals wander, camera orbits plaza
