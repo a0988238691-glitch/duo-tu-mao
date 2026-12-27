@@ -2,13 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>躲兔貓</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none;background:#8fd3e8;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;color:#27313d;user-select:none;-webkit-user-select:none}
+/* 全域 manipulation：關閉雙擊放大（遊戲控制區另有 touch-action:none，更具體的規則優先） */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-touch-callout:none;background:#8fd3e8;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;color:#27313d;user-select:none;-webkit-user-select:none}
 button{font-family:inherit;cursor:pointer}
 #app{position:fixed;inset:0;overflow:hidden;background:#8fd3e8}
 /* 手機直屏（或任何直向視窗）：整個遊戲自動旋轉 90 度呈現橫向版面，把手機轉橫就能玩 */
@@ -237,6 +238,30 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
  #app #bigMapClose{right:max(14px,calc(var(--bottom-padding,0px) + 12px))}
 }
 </style>
+<script>
+/* 徹底關閉 iPhone 雙擊放大與捏合縮放（不影響三指多點觸控）：
+   - gesturestart/change/end：iOS Safari 捏合手勢，擋下就不縮放
+   - dblclick：雙擊事件直接擋
+   - touchend 雙擊偵測：350ms 內同位置第二下放開時 preventDefault，擋 iOS 雙擊放大
+     （還有手指按著＝多點觸控操作中，不介入；遊戲按鍵走 pointerdown，不受影響）
+   - 雙指以上 touchmove：擋捏合/捲動預設行為，pointer 事件照常送達搖桿/抓人/藥水/羅盤 */
+(function(){
+ ["gesturestart","gesturechange","gestureend"].forEach(function(t){
+  document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+ document.addEventListener("dblclick",function(e){e.preventDefault()},{passive:false});
+ var lastEnd=0,lastX=0,lastY=0;
+ document.addEventListener("touchend",function(e){
+  if(e.touches.length>0)return;
+  var t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+  var now=Date.now();
+  if(now-lastEnd<350&&Math.abs(t.clientX-lastX)<40&&Math.abs(t.clientY-lastY)<40){
+   e.preventDefault();lastEnd=0;
+  }else{lastEnd=now;lastX=t.clientX;lastY=t.clientY}
+ },{passive:false});
+ document.addEventListener("touchmove",function(e){
+  if(e.touches.length>1)e.preventDefault()},{passive:false});
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -969,7 +994,8 @@ function spawnActor(opts){
    name:opts.name||pick(curNames()),caught:false,cred:100,
    tx:spot.x,tz:spot.z,wait:rand(0,1.5),walkPhase:rand(0,6),grabCd:0,grabAnim:0,grabFaceT:0,
    eatT:0,speedBoost:0,invisible:0,confuse:0,invincible:0,hotspot:0,
-   tauntCd:rand(6,16),fleeT:0,think:rand(0,.3),target:null,coins:0,stuck:0,lastX:spot.x,lastZ:spot.z};
+   tauntCd:rand(6,16),fleeT:0,fleeDirX:null,fleeDirZ:null,fleeMul:null,fleeRetarget:0,fleePause:0,
+   think:rand(0,.3),target:null,coins:0,stuck:0,lastX:spot.x,lastZ:spot.z};
  actors.push(a);return a;
 }
 function actorSpeed(a){
@@ -1104,16 +1130,58 @@ function aiThink(a,dt){
  }
  // hider-side AI (robot / sim hider / npc decoy)
  var ns=nearestSeeker(a);
- var fleeDist=a.kind==="npc"?0:(a.kind==="robot"?10.5:12);
+ var fleeDist=a.kind==="npc"?0:(a.kind==="robot"?12.5:13);
  if(a.kind!=="npc"&&ns.actor&&ns.d<fleeDist&&a.confuse<=0){
-   // run away, with some randomness + obstacle avoidance steering
+   /* 自然逃跑（單機 robot/sim、聯機 robot 共用，房主端跑 aiThink）：
+      不規律左右蛇行。像 NPC 一樣選一個目的地走過去——偏向遠離追捕者，
+      優先混入 NPC 群、偶爾去吃東西或短暫停下裝沒事，幾秒才換一次目標；
+      轉向平滑，速度隨距離漸進：還遠時接近 NPC 步速，貼身才明顯加快。 */
+   a.fleeT=1;a.wait=0;
    var ax=a.x-ns.actor.x,az=a.z-ns.actor.z;
    var al=Math.hypot(ax,az)||1;ax/=al;az/=al;
-   var side=Math.sin(performance.now()/700+a.walkPhase)*.55;
-   moveActor(a,ax-az*side,az+ax*side,dt,1);
-   a.fleeT=1;
+   if(ns.d<5.5)a.fleePause=0; /* 追捕者貼近就別再裝沒事 */
+   if(a.fleePause>0){a.fleePause-=dt;a.speed=0;return}
+   a.fleeRetarget-=dt;
+   if(a.fleeRetarget<=0||Math.hypot(a.x-a.tx,a.z-a.tz)<1.4){
+     a.fleeRetarget=rand(1.8,3.4);
+     var picked=false,roll=Math.random();
+     if(ns.d>6&&roll<.22){ /* 偶爾去吃附近的食物，像 NPC 一樣停下吃 */
+       var nearFood=foods.filter(function(f){return f.active&&Math.hypot(f.x-a.x,f.z-a.z)<15&&
+         ((f.x-a.x)*ax+(f.z-a.z)*az)>-3});
+       if(nearFood.length){var nf=pick(nearFood);a.tx=nf.x;a.tz=nf.z;picked=true}
+     }
+     if(!picked&&roll<.64){ /* 混入 NPC 群：走到逃跑方向那側某隻 NPC 附近 */
+       var crowd=actors.filter(function(o){if(o.kind!=="npc"||o.caught)return false;
+         var dx=o.x-a.x,dz=o.z-a.z,d=Math.hypot(dx,dz);
+         return d>3.5&&d<24&&(dx*ax+dz*az)/(d||1)>-.15});
+       if(crowd.length){var mate=pick(crowd);
+         a.tx=clamp(mate.x+rand(-2.6,2.6),-WORLD+3,WORLD-3);
+         a.tz=clamp(mate.z+rand(-2.6,2.6),-WORLD+3,WORLD-3);picked=true}
+     }
+     if(!picked){ /* 隨機方向：遠離追捕者 ±65° 內任選，距離也隨機 */
+       var ang=Math.atan2(ax,az)+rand(-1.15,1.15),fd=rand(9,18);
+       a.tx=clamp(a.x+Math.sin(ang)*fd,-WORLD+3,WORLD-3);
+       a.tz=clamp(a.z+Math.cos(ang)*fd,-WORLD+3,WORLD-3);
+     }
+     if(ns.d>9&&Math.random()<.1)a.fleePause=rand(.4,.9); /* 偶爾停下裝沒事 */
+   }
+   /* 平滑轉向目的地，不左右抖動 */
+   var gx=a.tx-a.x,gz=a.tz-a.z,gl=Math.hypot(gx,gz)||1;gx/=gl;gz/=gl;
+   if(a.fleeDirX===null){a.fleeDirX=gx;a.fleeDirZ=gz}
+   var turn=Math.min(1,dt*2.2);
+   a.fleeDirX+=(gx-a.fleeDirX)*turn;a.fleeDirZ+=(gz-a.fleeDirZ)*turn;
+   var fl=Math.hypot(a.fleeDirX,a.fleeDirZ)||1;a.fleeDirX/=fl;a.fleeDirZ/=fl;
+   /* 速度漸進不突然加速：還遠時只比平常走路快一點（.86 倍，平常遊走 .78 倍，
+      加速不明顯），貼身才慢慢到約 .98 倍全速；目前倍率平滑追趕目標倍率 */
+   var closeness=clamp(1-ns.d/fleeDist,0,1);
+   var targetMul=.86+.12*Math.pow(closeness,1.5);
+   if(a.fleeMul===null)a.fleeMul=.86;
+   a.fleeMul+=(targetMul-a.fleeMul)*Math.min(1,dt*1.6);
+   moveActor(a,a.fleeDirX,a.fleeDirZ,dt,a.fleeMul);
    return;
  }
+ /* 沒被追：重置逃跑平滑狀態，下次被追從 NPC 步速慢慢加速 */
+ a.fleeMul=null;a.fleeDirX=null;a.fleeDirZ=null;a.fleeRetarget=0;a.fleePause=0;
  // occasionally head to food
  if(a.think<=0){
    a.think=rand(1.2,2.6);
