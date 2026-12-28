@@ -1022,6 +1022,7 @@ function spawnActor(opts){
  var a={rig:rig,bubble:bubble,x:spot.x,z:spot.z,heading:opts.heading!=null?opts.heading:rand(0,Math.PI*2),speed:0,
    role:opts.role,species:opts.species,kind:opts.kind, // player|sim|remote|robot|npc
    netId:opts.netId||null,entryId:opts.entryId||null,netTx:spot.x,netTz:spot.z,netTh:0,_netGrab:false,
+   netVx:0,netVz:0,netAt:0,_snapSeq:null,netPos:null,
    input:{dx:0,dz:0,sprint:false,at:0},
    name:opts.name||pick(curNames()),caught:false,cred:100,
    tx:spot.x,tz:spot.z,wait:rand(0,1.5),walkPhase:rand(0,6),grabCd:0,grabAnim:0,grabFaceT:0,
@@ -1638,13 +1639,13 @@ function showResult(seekerWin,reward){
    地圖跟著人物視角轉，玩家箭頭固定在中央朝上，一眼看懂前後左右。
    展開的大圖同樣處理，只是看得更遠。 */
 var mapYawSmooth=null;
-function drawMap(canvas,big){
+function drawMap(canvas,big,dtMap){
  var g=canvas.getContext("2d"),S=canvas.width;
  if(!player){g.fillStyle="#bfe3c8";g.fillRect(0,0,S,S);return}
- /* 平滑跟隨視角，避免地圖抖動；轉向時連續轉，不跳格 */
+ /* 平滑跟隨視角，避免地圖抖動；轉向時連續轉，不跳格（係數依實際間隔算） */
  if(mapYawSmooth===null)mapYawSmooth=camYaw;
  var dyaw=((camYaw-mapYawSmooth+Math.PI*3)%(Math.PI*2))-Math.PI;
- mapYawSmooth+=dyaw*(big?.35:.22);
+ mapYawSmooth+=dyaw*(1-Math.exp(-(dtMap||1/60)*(big?16:12)));
  var fx=-Math.sin(mapYawSmooth),fz=-Math.cos(mapYawSmooth); /* 視角前方 */
  var rx=-fz,rz=fx;                                            /* 視角右方 */
  var sc=big?S/150:S/64; /* 小圖看周圍約 64 單位，大圖看約 150 單位 */
@@ -2111,7 +2112,9 @@ function renderSetup(){
    輸入房號就卡在連線中。MQTT 走一般 WSS，EMQX（大陸公司）優先，另兩台備援；
    房主三台都掛，朋友哪台通就從哪台進，不會兩邊掛不同台碰不到。
    房主模擬全部遊戲：機器人、NPC、食物、箱子、抓人判定、藥水效果、回合與金幣；
-   客人送移動輸入與動作，房主以 10 次/秒廣播快照，客人本地預測自己移動。
+   客人以 20 次/秒回報自己位置（本地移動即權威，不被房主舊快照往回拉橡皮筋），
+   房主以 15 次/秒廣播快照；客人看其他角色用速度外推＋平滑校正，
+   公開伺服器快照遲到/擠在一起到也不會停住再瞬移（跳針）。
    斷線自動重連：客人用同一個 clientId 重新加入，房主把他接回原位（遊戲中也一樣）。
    頻道：dtm1/<房號>/h 客人→房主、/all 房主廣播、/g/<id> 房主→指定客人。
    訊息外包 {f:寄件者id, x:排除的id, m:內容}。 */
@@ -2120,6 +2123,7 @@ var NET={role:null,intent:null,clients:[],guestClient:null,room:"",
  myEntryId:null,entries:[],settings:null,started:false,matchId:"",nameOrder:[],nameCounter:0,
  lobbyState:null,attempt:0,attemptSeq:0,everWelcomed:false,intentionalLeave:false,
  seq:0,lastSnapSeq:0,snapAcc:0,inputAcc:0,pingAcc:0,watchAcc:0,lastHostMsgAt:0,
+ lastSentInput:null,lastSentAt:0,_snapCrates:null,_snapFoods:null,
  input:{dx:0,dz:0,sprint:false},actorByNetId:{},currentSetup:null,lastResult:null,
  resultRound:0,pendingSetup:null,reconnectTimer:null,helloTimer:null,hostSince:0,
  startedKey:"",awardedKey:null,hostFound:false,anyBrokerOk:false};
@@ -2136,7 +2140,16 @@ function netPub(client,topic,msg,except){
 }
 function netBroadcast(msg,exceptEntryId){
  if(!isHost())return;
- NET.clients.forEach(function(c){netPub(c,netBase()+"/all",msg,exceptEntryId)});
+ /* 只送到「真的有客人在的那幾台」伺服器：以前三台全送，房主上行流量變三倍、
+    每台公開伺服器都被灌快照，排隊延遲更嚴重，客人畫面就跳針。
+    客人加入/重連時 entry.client 會更新成他實際在的那台。 */
+ var sent=[];
+ NET.entries.forEach(function(e){
+   if(e.id===NET.myEntryId||!e.connected||!e.client)return;
+   if(sent.indexOf(e.client)>=0)return;
+   sent.push(e.client);
+   netPub(e.client,netBase()+"/all",msg,exceptEntryId);
+ });
 }
 function netSendTo(entryId,msg){
  if(!isHost())return;
@@ -2535,6 +2548,11 @@ function handleHostMsg(entry,msg){
    var dx=+msg.dx||0,dz=+msg.dz||0,len=Math.hypot(dx,dz);
    if(len>1){dx/=len;dz/=len}
    a.input.dx=dx;a.input.dz=dz;a.input.sprint=!!msg.sprint;a.input.at=Date.now();
+   /* 新版客人回報自己位置：房主這份複本平滑跟上（限速，防瞬移），
+      抓人判定用這份；舊版客人沒帶位置就退回上面的輸入模擬。 */
+   if(isFinite(+msg.x)&&isFinite(+msg.z)&&msg.x!=null&&msg.z!=null)
+     a.netPos={x:clamp(+msg.x,-WORLD,WORLD),z:clamp(+msg.z,-WORLD,WORLD),
+       h:isFinite(+msg.h)?+msg.h:a.heading,at:Date.now()};
  }else if(msg.t==="action"){
    var a2=actorForEntry(entry.id);
    if(!a2||a2.caught||!state.playing||state.over)return;
@@ -2663,13 +2681,35 @@ function applyNetEvent(msg){
 }
 function netSendSnapshot(force){
  if(!isHost()||!actors.length)return;
- var msg={t:"snap",seq:++NET.seq,timer:r1(game.timer),over:state.over?1:0,
+ var msg={t:"snap",seq:++NET.seq,sdt:1/15,timer:r1(game.timer),over:state.over?1:0,
   actors:actors.map(function(a){return[a.netId,r2(a.x),r2(a.z),r2(a.heading),r2(a.speed),
     a.caught?1:0,a.cred,r1(a.speedBoost),r1(a.invisible),r1(a.confuse),r1(a.invincible),
-    r1(a.hotspot),a.grabAnim>0?1:0,a.eatT>0?1:0]}),
-  crates:crates.map(function(c){return[r2(c.x),r2(c.z)]}),
-  foods:foods.map(function(f){return[r2(f.x),r2(f.z),f.active?1:0]})};
+    r1(a.hotspot),a.grabAnim>0?1:0,a.eatT>0?1:0]})};
+ /* 箱子/食物沒變就不重送，封包變小、公開伺服器排隊更短；每 2 秒或強制時全送一次校正 */
+ var cr=crates.map(function(c){return[r2(c.x),r2(c.z)]});
+ var fo=foods.map(function(f){return[r2(f.x),r2(f.z),f.active?1:0]});
+ var crKey=JSON.stringify(cr),foKey=JSON.stringify(fo);
+ if(force||msg.seq%30===0||crKey!==NET._snapCrates){msg.crates=cr;NET._snapCrates=crKey}
+ if(force||msg.seq%30===0||foKey!==NET._snapFoods){msg.foods=fo;NET._snapFoods=foKey}
  netBroadcast(msg);
+}
+/* 客人端平滑移動一個遠端角色：用快照估出的速度往前外推（快照遲到也繼續走，
+   不停住），同時把誤差平滑吸收掉；外推最多 0.45 秒，斷線太久就停在原地等。 */
+function netSmoothActor(a,dt){
+ if(!a.netAt)return;
+ var age=(performance.now()-a.netAt)/1000;
+ var ex=a.netTx+a.netVx*Math.min(age,.45);
+ var ez=a.netTz+a.netVz*Math.min(age,.45);
+ if(hitsObstacle(ex,ez,.55)){ex=a.netTx;ez=a.netTz} /* 外推不穿牆 */
+ var k=Math.min(1,dt*14);
+ var sx=(ex-a.x)*k,sz=(ez-a.z)*k,sd=Math.hypot(sx,sz);
+ var maxStep=13*dt+.02; /* 校正步幅限速：快照遲到半秒才到也滑過去，不瞬移跳針 */
+ if(sd>maxStep){sx*=maxStep/sd;sz*=maxStep/sd}
+ a.x+=sx;a.z+=sz;
+ var dh=((a.netTh-a.heading+Math.PI*3)%(Math.PI*2))-Math.PI;
+ a.heading+=dh*k;
+ var v=Math.hypot(a.netVx,a.netVz);
+ a.speed=(age<.55&&Math.hypot(ex-a.x,ez-a.z)>.04)?v:0;
 }
 function applySnapshot(msg){
  if(!isGuest())return;
@@ -2691,26 +2731,65 @@ function applySnapshot(msg){
    if(d[13])a.eatT=Math.max(a.eatT,.3);
    if(d[12]&&!a._netGrab)a.grabAnim=1;
    a._netGrab=!!d[12];
+   /* 用相鄰快照的位置差估速度（以房主序號差×間隔算時間，快照擠在一起到也不會估爆） */
+   if(a._snapSeq!=null&&msg.seq>a._snapSeq){
+     var sdt=(num(msg.sdt)||.1)*(msg.seq-a._snapSeq);
+     var vx=(d[1]-a.netTx)/sdt,vz=(d[2]-a.netTz)/sdt;
+     var vm=Math.hypot(vx,vz);
+     if(vm>13){vx*=13/vm;vz*=13/vm}
+     a.netVx=a.netVx*.45+vx*.55;a.netVz=a.netVz*.45+vz*.55;
+     if(d[5]||d[4]<=0&&vm<.4){a.netVx*=.4;a.netVz*=.4}
+   }
+   a._snapSeq=msg.seq;
+   a.netTx=d[1];a.netTz=d[2];a.netTh=d[3];a.netAt=performance.now();
    if(a===player){
-     var dx=d[1]-a.x,dz=d[2]-a.z,err=Math.hypot(dx,dz);
-     if(a.caught||a.confuse>0||err>2.4){a.x=d[1];a.z=d[2];a.heading=d[3]}
-     else if(err>1.1){a.x+=dx*.5;a.z+=dz*.5} /* 預測偏差太大才拉回，平常不橡皮筋 */
+     /* 自己本地移動就是權威：房主快照裡的我是幾百毫秒前的位置，
+        以前拿它校正等於每 0.1 秒把自己（連鏡頭）往回 yank 一次，就是跳針主因。
+        只有被抓、混淆（房主 AI 接管）或差距大到像瞬移才跟快照走。 */
+     var err=Math.hypot(d[1]-a.x,d[2]-a.z);
+     if(a.caught){a.x=d[1];a.z=d[2];a.heading=d[3];a.netVx=0;a.netVz=0}
+     else if(a.confuse>0){if(err>7){a.x=d[1];a.z=d[2]} /* 其餘交給 netSmoothActor 平滑跟 */}
+     else if(err>7){a.x=d[1];a.z=d[2];a.heading=d[3]}
      if(a.role==="seeker")updateCred();
      if(a.caught&&!wasCaught&&!a.cage)makeCage(a);
    }else{
-     a.netTx=d[1];a.netTz=d[2];a.netTh=d[3];a.speed=d[4];
-     if(a.caught&&!wasCaught){a.x=d[1];a.z=d[2];if(!a.cage)makeCage(a)}
+     if(Math.hypot(d[1]-a.x,d[2]-a.z)>7){a.x=d[1];a.z=d[2];a.netVx=0;a.netVz=0} /* 真瞬移（重連/出生）才跳 */
+     if(a.caught&&!wasCaught){a.x=d[1];a.z=d[2];a.netVx=0;a.netVz=0;if(!a.cage)makeCage(a)}
    }
  });
- (msg.crates||[]).forEach(function(d,i){var c=crates[i];if(c){c.x=num(d[0]);c.z=num(d[1]);c.group.position.set(c.x,0,c.z)}});
+ (msg.crates||[]).forEach(function(d,i){var c=crates[i];if(c){c.netX=num(d[0]);c.netZ=num(d[1]);
+   if(Math.hypot(c.netX-c.x,c.netZ-c.z)>4){c.x=c.netX;c.z=c.netZ;c.group.position.set(c.x,0,c.z)}}});
  (msg.foods||[]).forEach(function(d,i){var f=foods[i];if(f){f.x=num(d[0]);f.z=num(d[1]);f.active=!!d[2];
    f.group.visible=f.active;f.group.position.x=f.x;f.group.position.z=f.z}});
  updateHudLeft();
 }
+/* 快照/位置回報用真實時間排程＋獨立計時器，不綁渲染幀率：
+   房主手機幀率低時客人還是收到滿速快照，不會跟著房主畫面一起卡。 */
+function netSendTick(){
+ if(!NET.role||!state.playing)return;
+ var now=performance.now();
+ if(isHost()){
+   if(now-(NET.lastSnapAt||0)>=1000/15){NET.lastSnapAt=now;netSendSnapshot(false)}
+ }else if(isGuest()){
+   var li=NET.lastSentInput;
+   var changed=!li||Math.abs(li.dx-NET.input.dx)>.35||Math.abs(li.dz-NET.input.dz)>.35||
+     li.sprint!==NET.input.sprint;
+   /* 20 次/秒固定回報＋方向大變/停下立刻送，房主那份複本跟得緊、抓人判定不飄 */
+   if(now-NET.lastSentAt>=50||(changed&&now-NET.lastSentAt>40)){
+     NET.lastSentAt=now;
+     NET.lastSentInput={dx:NET.input.dx,dz:NET.input.dz,sprint:NET.input.sprint};
+     var im={t:"input",dx:r2(NET.input.dx),dz:r2(NET.input.dz),sprint:NET.input.sprint};
+     if(player&&!player.caught&&player.confuse<=0){
+       im.x=r2(player.x);im.z=r2(player.z);im.h=r2(player.heading)}
+     netSendHost(im);
+   }
+ }
+}
+setInterval(netSendTick,25);
 function netTick(dt){
  if(!NET.role)return;
+ netSendTick();
  if(isHost()){
-   if(state.playing){NET.snapAcc+=dt;if(NET.snapAcc>=1/10){NET.snapAcc=0;netSendSnapshot(false)}}
    NET.pingAcc+=dt;
    if(NET.pingAcc>=4){NET.pingAcc=0;netBroadcast({t:"ping"});netHostPing()}
    NET.watchAcc+=dt;
@@ -2731,9 +2810,6 @@ function netTick(dt){
        netBroadcast({t:"lobby",entries:serializeEntries(),settings:NET.settings,nameOrder:NET.nameOrder,nameCounter:NET.nameCounter});}
    }
  }else if(isGuest()){
-   if(state.playing){NET.inputAcc+=dt;
-     if(NET.inputAcc>=1/12){NET.inputAcc=0;
-       netSendHost({t:"input",dx:r2(NET.input.dx),dz:r2(NET.input.dz),sprint:NET.input.sprint})}}
    NET.watchAcc+=dt;
    if(NET.watchAcc>=2){NET.watchAcc=0;
      if(NET.everWelcomed&&NET.guestClient&&NET.guestClient.open&&Date.now()-NET.lastHostMsgAt>14000){
@@ -2798,7 +2874,7 @@ function buildBackdrop(){
  spawnFoods(hiderSpecies);
 }
 /* ================= main loop ================= */
-var lastT=performance.now(),menuAngle=0,fpsAcc=0,fpsFrames=0,fpsCooldown=0;
+var lastT=performance.now(),menuAngle=0,fpsAcc=0,fpsFrames=0,fpsCooldown=0,mapAcc=0,hudTimerCache="";
 function loop(now){
  requestAnimationFrame(loop);
  var rawDt=Math.min(.1,(now-lastT)/1000),dt=Math.min(.05,rawDt);lastT=now;
@@ -2822,6 +2898,12 @@ function loop(now){
     c.group.position.set(c.x,0,c.z);
     if(Math.hypot(c.vx,c.vz)>.4)c.group.rotation.y+=dt*2.2;
   });
+  else if(isGuest())crates.forEach(function(c){ /* 客人端箱子平滑滑到快照位置，不一格一格跳 */
+    if(c.netX==null)return;
+    var k=Math.min(1,dt*12);
+    c.x+=(c.netX-c.x)*k;c.z+=(c.netZ-c.z)*k;
+    c.group.position.set(c.x,0,c.z);
+  });
   foods.forEach(function(f){
     if(!f.active&&!isGuest()){f.respawn-=dt;
       if(f.respawn<=0){var p=freeSpot(4);f.x=p.x;f.z=p.z;f.group.position.set(p.x,0,p.z);f.active=true;f.group.visible=true}}
@@ -2834,22 +2916,33 @@ function loop(now){
       game.timer-=dt;
       if(game.timer<=0){game.timer=0;if(!isGuest())endRound("hider")}
     }
-    $("hudTimer").textContent=fmtTime(game.timer);
-    $("hudTimer").style.color=game.timer<30?"#ff8a7a":"#fff";
+    var timerTxt=fmtTime(game.timer);
+    if(timerTxt!==hudTimerCache){hudTimerCache=timerTxt;$("hudTimer").textContent=timerTxt;
+      $("hudTimer").style.color=game.timer<30?"#ff8a7a":"#fff"}
     if(!state.paused)playerMove(dt);
     else{player.speed=0;NET.input.dx=0;NET.input.dz=0}
     actors.forEach(function(a){
       ["speedBoost","invisible","confuse","invincible","hotspot"].forEach(function(k){if(a[k]>0)a[k]-=dt});
       if(a.eatT>0)a.eatT-=dt;
+      if(a===player&&isGuest()&&a.confuse>0&&!a.caught)netSmoothActor(a,dt); /* 混淆中由房主 AI 操控，平滑跟快照 */
       if(a!==player&&!a.caught){
         if(isGuest()){
-          /* 客人端：其他角色跟著房主快照平滑移動 */
-          var k=Math.min(1,dt*12);
-          a.x+=(a.netTx-a.x)*k;a.z+=(a.netTz-a.z)*k;
-          var dh=((a.netTh-a.heading+Math.PI*3)%(Math.PI*2))-Math.PI;
-          a.heading+=dh*k;
+          /* 客人端：其他角色速度外推＋平滑校正，快照遲到也不停住跳針 */
+          netSmoothActor(a,dt);
         }else if(a.kind==="remote"){
           if(a.confuse>0)aiThink(a,dt); /* 混淆藥水：房主 AI 接管 */
+          else if(a.netPos&&Date.now()-a.netPos.at<900){
+            /* 跟上客人回報的位置：越遠追越快但限速（防瞬移/作弊），
+               用 moveActor 走所以撞牆、推箱子、發出聲音都照常 */
+            var pdx=a.netPos.x-a.x,pdz=a.netPos.z-a.z,pdist=Math.hypot(pdx,pdz);
+            if(pdist<.03){a.x=a.netPos.x;a.z=a.netPos.z;a.speed=0}
+            else{
+              var want=Math.min(pdist*14,actorSpeed(a)*(a.input.sprint?1.28:1)*1.9+1.5);
+              moveActor(a,pdx/pdist,pdz/pdist,dt,want/actorSpeed(a));
+            }
+            var hdh=((a.netPos.h-a.heading+Math.PI*3)%(Math.PI*2))-Math.PI;
+            if(!(a.grabFaceT>0))a.heading+=hdh*Math.min(1,dt*14);
+          }
           else if(Date.now()-a.input.at<600&&(a.input.dx||a.input.dz))
             moveActor(a,a.input.dx,a.input.dz,dt,a.input.sprint?1.28:1);
           else a.speed=0;
@@ -2871,8 +2964,10 @@ function loop(now){
     if(playerRing&&player){playerRing.position.x=player.x;playerRing.position.z=player.z;
       var s=1+Math.sin(t*4)*.07;playerRing.scale.set(s,s,1)}
     renderBuffs();
-    drawMap($("minimap"),false);
-    if(!$("bigMapWrap").classList.contains("hidden"))drawMap($("bigMap"),true);
+    mapAcc+=dt; /* 小地圖 20 次/秒就夠順，不用每幀重畫整張 canvas 搶幀率 */
+    if(mapAcc>=1/20){var mapDt=mapAcc;mapAcc=0;
+      drawMap($("minimap"),false,mapDt);
+      if(!$("bigMapWrap").classList.contains("hidden"))drawMap($("bigMap"),true,mapDt)}
     // third-person camera
     var cx=player.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist;
     var cz=player.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist;
