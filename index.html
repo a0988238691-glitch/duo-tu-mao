@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>躲兔貓</title>
+<title>躲貓包</title>
 <style>
 /* 全域 manipulation：關閉雙擊放大（遊戲控制區另有 touch-action:none，更具體的規則優先） */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -45,7 +45,7 @@ h2{margin:0 0 12px;font-size:26px}
 #app.compact .langbar button{padding:5px 10px;font-size:12.5px;min-height:34px}
 #app[data-lang="en"] .logo{font-size:clamp(30px,6.5vw,54px)}
 #app.compact[data-lang="en"] .logo{font-size:26px}
-#app.compact[data-lang="en"] .intro-item{font-size:11px;line-height:1.32}
+#app.compact[data-lang="en"] .intro-item{font-size:10px;line-height:1.24}
 .skip{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom),var(--bottom-padding,0px));z-index:30}
 .coinbar{display:flex;justify-content:center;gap:8px;align-items:center;font-weight:900;font-size:18px;margin:4px 0 12px}
 .coin-ico{display:inline-flex;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a3,#f4b942 70%);border:2px solid #b97e10;align-items:center;justify-content:center;font-size:13px;color:#7a5200}
@@ -132,6 +132,13 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
 #btnTaunt.wheel-open{background:#f4a261}
 #btnGrab{width:92px;height:92px;background:#e76f51;font-size:21px}
 #btnTaunt{width:68px;height:68px;background:#2a9d8f;font-size:16px}
+#btnDisguise{position:absolute;right:20px;bottom:calc(max(24px,env(safe-area-inset-bottom),var(--bottom-padding,0px)) + 112px);pointer-events:auto;touch-action:none;border:3px solid #27313d;border-radius:999px;background:#7c5cbf;color:#fff;font-weight:900;font-size:20px;padding:15px 24px;min-height:58px;box-shadow:0 5px 0 rgba(39,49,61,.85);display:flex;align-items:center;gap:9px;animation:disgPulse .7s ease-in-out infinite alternate}
+#btnDisguise .disg-dot{width:22px;height:22px;border-radius:50%;border:3px solid #fff;flex:none}
+#btnDisguise:active,#btnDisguise.pressed{transform:translateY(3px) scale(.96);box-shadow:0 2px 0 rgba(39,49,61,.85)}
+@keyframes disgPulse{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+@media(prefers-reduced-motion:reduce){#btnDisguise{animation:none}}
+#app.compact #btnDisguise{font-size:17px;padding:11px 18px;min-height:50px;bottom:calc(max(24px,env(safe-area-inset-bottom),var(--bottom-padding,0px)) + 98px)}
+#app.tiny #btnDisguise{bottom:calc(max(24px,env(safe-area-inset-bottom),var(--bottom-padding,0px)) + 90px)}
 .tbtn:disabled{opacity:.38}
 @media(pointer:fine){#joy,#touchBtns{display:none}}
 #app.compact #minimap{width:96px;height:96px}
@@ -150,13 +157,13 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
 #app.compact .screen{padding:8px}
 #app.compact #scr-intro{padding:6px 8px 50px}
 #app.compact .panel{padding:8px 12px}
-#app.compact .logo{font-size:26px;line-height:1}
+#app.compact .logo{font-size:24px;line-height:1}
 #app.compact .tagline{display:none}
 #app.compact .intro-grid{grid-template-columns:repeat(3,1fr);gap:6px}
-#app.compact .intro-item{padding:5px 7px;font-size:11px;line-height:1.32}
+#app.compact .intro-item{padding:4px 6px;font-size:10.5px;line-height:1.26}
 #app.compact .intro-item b{font-size:12.5px;margin-bottom:0}
-#app.compact .intro-go{margin-top:6px}
-#app.compact .btn.big{font-size:17px;padding:6px 26px;min-height:38px}
+#app.compact .intro-go{margin-top:4px}
+#app.compact .btn.big{font-size:16px;padding:5px 26px;min-height:34px}
 #app.compact .skip{padding:7px 14px;font-size:15px;min-height:38px}
 #app.compact #toast{top:156px;max-width:205px;font-size:13px}
 .intro-go{margin-top:18px}
@@ -166,6 +173,7 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
  #app.compact .skip{bottom:7px}
  #app.compact .langbar{bottom:7px}
  #app #touchBtns,#app.compact #touchBtns{right:max(16px,calc(var(--bottom-padding,0px) + 8px))}
+ #app #btnDisguise{right:max(16px,calc(var(--bottom-padding,0px) + 8px))}
  #app #hudRight{right:max(10px,calc(var(--bottom-padding,0px) + 6px))}
  #app #toast{right:max(12px,calc(var(--bottom-padding,0px) + 6px))}
 }
@@ -283,7 +291,7 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
   <div id="minimapWrap" data-i18n-title="minimapTitle" title="點開大地圖"><canvas id="minimap" width="264" height="264"></canvas></div>
   <div id="hudTop">
     <div class="hud-chip"><div class="v" id="hudTimer">10:00</div><div class="k" id="hudRound">第 1 回合</div></div>
-    <div class="hud-chip"><div class="v" id="hudLeft">0</div><div class="k" data-i18n="hudLeftLabel">還沒抓到的躲藏者</div></div>
+    <div class="hud-chip"><div class="v" id="hudLeft">0</div><div class="k" data-i18n="hudLeftLabel">還沒抓到的包子</div></div>
   </div>
   <div id="hudRight">
     <button id="quitBtn" data-i18n="quitGame">✕ 離開</button>
@@ -295,6 +303,7 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
   <div id="buffs"></div>
   <div id="potions"></div>
   <div id="joy"><div id="joyKnob"></div></div>
+  <button id="btnDisguise" class="hidden"></button>
   <div id="touchBtns">
     <button class="tbtn" id="btnTaunt" data-i18n="taunt">嘲諷</button>
     <button class="tbtn" id="btnGrab">抓！</button>
@@ -306,15 +315,15 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
 <!-- INTRO -->
 <section class="screen" id="scr-intro">
   <div class="panel">
-    <div class="logo"><span class="c1" data-i18n="logo1">躲</span><span class="c2" data-i18n="logo2">兔</span><span data-i18n="logo3">貓</span></div>
-    <div class="tagline" data-i18n="tagline">貓抓兔、兔抓貓——混進一群長得一模一樣的傢伙裡，別被抓到！</div>
+    <div class="logo"><span class="c1" data-i18n="logo1">躲</span><span class="c2" data-i18n="logo2">貓</span><span data-i18n="logo3">包</span></div>
+    <div class="tagline" data-i18n="tagline">貓咪找包子——長腳的包子靠近 NPC 貓，就能偽裝成假貓咪 15 秒，混進貓群別被抓到！</div>
     <div class="intro-grid">
-      <div class="intro-item"><b data-i18n="introHowT">怎麼玩</b><span data-i18n="introHow">追捕者找人，躲藏者躲藏。地圖混著一群同種 NPC，要分辨誰是真玩家。抓錯 NPC 扣 30 信譽值，扣完做數學題才能繼續抓。</span></div>
-      <div class="intro-item"><b data-i18n="introNumT">人數與回合</b><span data-i18n="introNum">最多 5 人，不足補機器人（只當躲藏者）。1 人你當追捕者；2 人 1 追 1 躲；3 人 1 追 2 躲；4 人 2 追 2 躲；5 人 2 追 3 躲。可選 1／3／5 回合，每回合 10 分鐘，攻守交換。</span></div>
+      <div class="intro-item"><b data-i18n="introHowT">怎麼玩</b><span data-i18n="introHow">貓咪找長腳的包子。地圖有一群不同顏色的 NPC 貓（顏色會重複）；包子靠近 NPC 貓按「偽裝」，變成跟那隻一模一樣的假貓咪 15 秒，之後變回包子。抓錯 NPC 貓扣 30 信譽，扣完做數學題。</span></div>
+      <div class="intro-item"><b data-i18n="introNumT">人數與回合</b><span data-i18n="introNum">最多 5 人，不足補機器人包子（只當躲藏者）。單機可選先當貓咪找包子，或先當包子躲貓咪（另一邊由 AI 補上）；線上 2 人 1 追 1 躲、3 人 1 追 2 躲、4 人 2 追 2 躲、5 人 2 追 3 躲。可選 1／3／5 回合，每回合 10 分鐘，每回合攻守交換。</span></div>
       <div class="intro-item"><b data-i18n="introCtlT">操作</b><span data-i18n="introCtl">電腦：WASD 移動、拖曳轉視角、左鍵抓、右鍵嘲諷（躲藏者不能嘲諷）。手機：畫面自動轉橫向，把手機轉橫玩，左搖桿移動、右按鈕抓人與嘲諷。手碰到才算抓到！身邊一圈前後左右都抓得到，按抓會自動轉向最近的目標伸手。</span></div>
-      <div class="intro-item"><b data-i18n="introSceneT">場景互動</b><span data-i18n="introScene">地上有貓罐頭／兔飼料，吃了跑更快。推倒箱子會發出動靜，追捕者小地圖看得到聲響位置，小心別暴露自己。</span></div>
+      <div class="intro-item"><b data-i18n="introSceneT">場景互動</b><span data-i18n="introScene">地上有蒸籠包子，吃了跑更快。有些大建築物有開門，可以跑進去躲（裡面有櫃檯和蒸籠）；推倒箱子會發出動靜，貓咪小地圖看得到聲響位置。</span></div>
       <div class="intro-item"><b data-i18n="introCoinT">金幣與商城</b><span data-i18n="introCoin">金幣從 0 開始，單機不賺金幣（防洗錢）；線上追捕者勝每人 +100、躲藏者勝每人 +80（躺贏也算）。有金幣就能在商城買藥水（儲值未開放）；單機每回合五種藥水各免費給 1 個，線上用買的。</span></div>
-      <div class="intro-item"><b data-i18n="introMapT">小地圖</b><span data-i18n="introMap">小地圖上方是你面對的方向，會跟著視角轉；點一下展開大圖。熱點藥水只顯示紅色範圍圈 10 秒，躲藏者在圈內某處，不標確切位置。嘲諷只有聲音，頭上沒對話框，不暴露位置。</span></div>
+      <div class="intro-item"><b data-i18n="introMapT">小地圖</b><span data-i18n="introMap">小地圖上方是你面對的方向，會跟著視角轉；點一下展開大圖。熱點藥水只顯示紅色範圍圈 10 秒，包子在圈內某處，不標確切位置。嘲諷只有聲音，頭上沒對話框，不暴露位置。</span></div>
     </div>
     <div class="row intro-go" style="justify-content:center">
       <button class="btn primary big" id="btnIntroGo" style="max-width:420px" data-i18n="startPlay">開始玩</button>
@@ -327,14 +336,14 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
 <!-- MENU -->
 <section class="screen hidden" id="scr-menu">
   <div class="panel" style="width:min(520px,100%)">
-    <div class="logo" style="font-size:clamp(40px,8vw,60px)"><span class="c1" data-i18n="logo1">躲</span><span class="c2" data-i18n="logo2">兔</span><span data-i18n="logo3">貓</span></div>
+    <div class="logo" style="font-size:clamp(40px,8vw,60px)"><span class="c1" data-i18n="logo1">躲</span><span class="c2" data-i18n="logo2">貓</span><span data-i18n="logo3">包</span></div>
     <div class="coinbar"><span class="coin-ico">$</span><span id="menuCoins">0</span> <span data-i18n="coins">金幣</span></div>
     <div class="menu-col">
       <button class="btn primary big" id="btnToMode" data-i18n="startGame">開始遊戲</button>
       <button class="btn teal big" id="btnToShop" data-i18n="shop">商城</button>
       <button class="btn ghost" id="btnToIntro" data-i18n="howTo">看玩法介紹</button>
     </div>
-    <p class="note" style="text-align:center" data-i18n="menuNote">追捕者可以是貓也可以是兔子，每回合攻守交換。</p>
+    <p class="note" style="text-align:center" data-i18n="menuNote">貓咪永遠找包子、包子永遠躲藏，每回合攻守交換。</p>
   </div>
 </section>
 
@@ -356,7 +365,7 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
   <div class="panel" style="width:min(560px,100%)">
     <h2 data-i18n="modeTitle">選擇模式</h2>
     <div class="menu-col">
-      <button class="btn primary big" id="btnSingle"><span data-i18n="single">單人模式</span><small style="display:block;font-size:14px;font-weight:700" data-i18n="singleDesc">你當追捕者，抓混在 NPC 裡的機器人躲藏者</small></button>
+      <button class="btn primary big" id="btnSingle"><span data-i18n="single">單人模式</span><small style="display:block;font-size:14px;font-weight:700" data-i18n="singleDesc">可選當貓咪找包子，或當包子偽裝躲貓咪</small></button>
       <div class="mode-sep" data-i18n="online">線上房間</div>
       <button class="btn teal big" id="btnCreateRoom"><span data-i18n="createRoom">創建房間</span><small style="display:block;font-size:14px;font-weight:700" data-i18n="createRoomDesc">設定地圖與回合，拿到房號給朋友</small></button>
       <button class="btn big" id="btnJoinRoom"><span data-i18n="joinRoom">加入房間</span><small style="display:block;font-size:14px;font-weight:700" data-i18n="joinRoomDesc">輸入朋友給的房號，直接進去</small></button>
@@ -386,12 +395,8 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
       <div class="lbl" data-i18n="roundsLabel">回合數</div>
       <div class="opts" id="optRounds"></div>
     </div>
-    <div class="opt-group">
-      <div class="lbl" data-i18n="speciesLabel">追捕者是哪一種動物？</div>
-      <div class="opts" id="optSpecies"></div>
-    </div>
     <div class="opt-group" id="roleGroup">
-      <div class="lbl" data-i18n="roleLabel">你想先當哪一邊？（每回合交換）</div>
+      <div class="lbl" data-i18n="roleLabel">你想先當貓咪還是包子？（每回合交換）</div>
       <div class="opts" id="optRole"></div>
     </div>
     <div class="opt-group">
@@ -497,35 +502,35 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
 /* ================= i18n ================= */
 var LANG="tw";
 var I18N={
-tw:{title:"躲兔貓",logo1:"躲",logo2:"兔",logo3:"貓",tagline:"貓抓兔、兔抓貓——混進一群長得一模一樣的傢伙裡，別被抓到！",
-introHowT:"怎麼玩",introHow:"追捕者找人，躲藏者躲藏。地圖混著一群同種 NPC，要分辨誰是真玩家。抓錯 NPC 扣 30 信譽值，扣完做數學題才能繼續抓。",
-introNumT:"人數與回合",introNum:"最多 5 人，不足補機器人（只當躲藏者）。1 人你當追捕者；2 人 1 追 1 躲；3 人 1 追 2 躲；4 人 2 追 2 躲；5 人 2 追 3 躲。可選 1／3／5 回合，每回合 10 分鐘，攻守交換。",
-introCtlT:"操作",introCtl:"電腦：WASD 移動、拖曳轉視角、左鍵抓；嘲諷按住右鍵不放，滑鼠移到想說的那句再放開（躲藏者不能嘲諷）。手機：畫面自動轉橫向，左搖桿移動、右邊抓人／嘲諷鍵，移動中可同時抓人、喝藥水（三指同時按沒問題）；嘲諷按住不放，手指滑到想說的那句再放開。手碰到才算抓到！身邊一圈前後左右都抓得到，按抓會自動轉向最近的目標伸手。",
-introSceneT:"場景互動",introScene:"地上有貓罐頭／兔飼料，吃了跑更快。推倒箱子會發出動靜，追捕者小地圖看得到聲響位置，小心別暴露自己。",
+tw:{title:"躲貓包",logo1:"躲",logo2:"貓",logo3:"包",tagline:"貓咪找包子——長腳的包子靠近 NPC 貓，就能偽裝成假貓咪 15 秒，混進貓群別被抓到！",
+introHowT:"怎麼玩",introHow:"貓咪找長腳的包子。地圖有一群不同顏色的 NPC 貓（顏色會重複）；包子靠近 NPC 貓按「偽裝」，變成跟那隻一模一樣的假貓咪 15 秒，之後變回包子。抓錯 NPC 貓扣 30 信譽，扣完做數學題。",
+introNumT:"人數與回合",introNum:"最多 5 人，不足補機器人包子。單機可選先當貓或先當包子（另一邊 AI 補上）；線上 2 人 1 追 1 躲、3 人 1 追 2 躲、4 人 2 追 2 躲、5 人 2 追 3 躲。1／3／5 回合，每回合 10 分鐘，攻守交換。",
+introCtlT:"操作",introCtl:"電腦：WASD 移動、拖曳轉視角、左鍵抓，包子靠近 NPC 貓按 E 偽裝，嘲諷按住右鍵滑到那句放開（包子不能嘲諷）。手機：左搖桿移動，右邊抓人／嘲諷鍵，靠近 NPC 貓會跳出紫色偽裝鍵，移動中可同時按。手碰到才算抓到，身邊一圈都抓得到。偽裝中速度跟 NPC 貓一樣。",
+introSceneT:"場景互動",introScene:"地上有蒸籠包子，吃了跑更快。有些大建築物有開門，可以跑進去躲（裡面有櫃檯和蒸籠）；推倒箱子會發出動靜，貓咪小地圖看得到聲響位置。",
 introCoinT:"金幣與商城",introCoin:"金幣從 0 開始，單機不賺金幣（防洗錢）；線上追捕者勝每人 +100、躲藏者勝每人 +80（躺贏也算）。有金幣就能在商城買藥水（儲值未開放）；單機每回合五種藥水各免費給 1 個，線上用買的。",
 introMapT:"小地圖",introMap:"小地圖上方是你面對的方向，會跟著視角轉；點一下展開大圖。熱點藥水只顯示紅色範圍圈 10 秒，躲藏者在圈內某處，不標確切位置。嘲諷只有聲音，頭上沒對話框，不暴露位置。",
 startPlay:"開始玩",skip:"跳過 ≫",coins:"金幣",startGame:"開始遊戲",shop:"商城",howTo:"看玩法介紹",
-menuNote:"追捕者可以是貓也可以是兔子，每回合攻守交換。",back:"← 返回",topup:"儲值金幣（敬請期待）",topupTitle:"尚未開放",
+menuNote:"貓咪永遠找包子、包子永遠躲藏，每回合攻守交換。",back:"← 返回",topup:"儲值金幣（敬請期待）",topupTitle:"尚未開放",
 shopNote:"有遊戲金幣就可以買藥水，買到的放進背包，遊戲中點藥水圖示或按數字鍵 1–5 使用；儲值（真錢）尚未開放。單機每回合五種藥水各免費給 1 個（先用免費的，不扣背包）；線上不免費給，用商城買的。金幣一開始是 0，單機不發金幣（防洗錢），線上靠贏回合賺：追捕者勝 +100、躲藏者勝 +80。",
 buyBtn:"買 1 個・{p} 金幣",ownedN:"背包裡有 {n} 個",buyOk:"買到了！{name} 已放進背包（現在 {n} 個），遊戲中就能用。",buyNoCoins:"金幣不夠！{name} 要 {p} 金幣，你只有 {c}。線上贏回合賺金幣：追捕者勝 +100、躲藏者勝 +80。",
-modeTitle:"選擇模式",single:"單人模式",singleDesc:"你當追捕者，抓混在 NPC 裡的機器人躲藏者",online:"線上房間",onlineDesc:"輸入數字房號，人數不足自動補機器人",createRoom:"創建房間",createRoomDesc:"設定地圖與回合，拿到房號給朋友",joinRoom:"加入房間",joinRoomDesc:"輸入朋友給的房號，直接進去",joinTitle:"加入房間",joinNote:"輸入朋友給你的房號，按「加入房間」就直接進去，不用設定任何東西。地圖、回合都跟房主的設定走。",joinEmpty:"請先輸入房號（數字）",roomCodeLabel:"房號",copyCode:"複製房號",copied:"已複製！",retryBtn:"再試一次",retryNewCode:"換個房號創建",lobbyLooking:"正在找房號 {room} 的房間…",lobbyCreating:"正在開房間…",lobbyNotFound:"找不到房號 {room} 的房間。請確認房主已經按「創建房間」開好房、房號沒有打錯，再按「再試一次」。",lobbyTaken:"房號 {room} 已經有人在用了。按下面按鈕換一個新房號創建，或自己改房號。",
+modeTitle:"選擇模式",single:"單人模式",singleDesc:"可選當貓咪找包子，或當包子偽裝躲貓咪",online:"線上房間",onlineDesc:"輸入數字房號，人數不足自動補機器人",createRoom:"創建房間",createRoomDesc:"設定地圖與回合，拿到房號給朋友",joinRoom:"加入房間",joinRoomDesc:"輸入朋友給的房號，直接進去",joinTitle:"加入房間",joinNote:"輸入朋友給你的房號，按「加入房間」就直接進去，不用設定任何東西。地圖、回合都跟房主的設定走。",joinEmpty:"請先輸入房號（數字）",roomCodeLabel:"房號",copyCode:"複製房號",copied:"已複製！",retryBtn:"再試一次",retryNewCode:"換個房號創建",lobbyLooking:"正在找房號 {room} 的房間…",lobbyCreating:"正在開房間…",lobbyNotFound:"找不到房號 {room} 的房間。請確認房主已經按「創建房間」開好房、房號沒有打錯，再按「再試一次」。",lobbyTaken:"房號 {room} 已經有人在用了。按下面按鈕換一個新房號創建，或自己改房號。",
 setupOnline:"線上房間設定",setupSingle:"單人模式設定",roomLabel:"房間號碼（數字）",roomPh:"例如 8888",roomRandom:"隨機房號",
 roomNote:"按下面「創建房間」開房後，把房號告訴朋友，請他們選「加入房間」輸入房號。至少 2 位真人才能開始，不足 5 人的空位補機器人躲藏者。",playersLabel:"真人玩家上限（最多 5 人）",mapLabel:"地圖",
-roundsLabel:"回合數",speciesLabel:"追捕者是哪一種動物？",roleLabel:"你想先當哪一邊？（每回合交換）",timeLabel:"每回合時間",enterGame:"進入遊戲",
+roundsLabel:"回合數",speciesLabel:"貓咪找包子",roleLabel:"你想先當貓咪還是包子？（每回合交換）",timeLabel:"每回合時間",enterGame:"進入遊戲",
 playersOpt:"{n} 人",splitDesc:"{a} 追 {b} 躲",splitBots:"，補 {n} 機器人",roundsOpt:"{n} 回合",
-catSeeker:"貓咪當追捕者",catSeekerDesc:"兔子躲起來",rabSeeker:"兔子當追捕者",rabSeekerDesc:"貓咪躲起來",
-roleSeekerFirst:"先當追捕者（找人）",roleHiderFirst:"先當躲藏者（躲藏）",min10:"10 分鐘",min10Desc:"正式回合",min3:"3 分鐘",min3Desc:"快速一局",
+catSeeker:"貓咪當追捕者",catSeekerDesc:"包子躲起來",rabSeeker:"貓咪當追捕者",rabSeekerDesc:"包子躲起來",
+roleSeekerFirst:"先當貓咪（找包子）",roleHiderFirst:"先當包子（躲藏偽裝）",min10:"10 分鐘",min10Desc:"正式回合",min3:"3 分鐘",min3Desc:"快速一局",
 map_street:"台灣老街",map_streetDesc:"騎樓、招牌、機車與廟口廣場",map_night:"夜市巷弄",map_nightDesc:"攤位、燈籠與熱鬧小巷",map_harbor:"海邊小鎮",map_harborDesc:"漁港、燈塔與彩色小屋",
 lobbyRoom:"房間 {room}",lobbyWait:"等待玩家加入…人數不足會自動補機器人躲藏者。",lobbyReady:"全員到齊，可以開始了！",leaveRoom:"離開房間",
-robotHider:"機器人・躲藏者",seeker:"追捕者",hider:"躲藏者",
+robotHider:"機器人・包子",seeker:"貓咪（追捕者）",hider:"包子（躲藏者）",
 mathTitle:"信譽值用完了！",mathNote1:"抓錯太多次了。答對",mathNote2:"題數學，信譽值補滿才能繼續抓人。（還剩",mathNote3:"題）",
 answerPh:"答案",submit:"送出",scratchBtn:"✎ 開草稿紙計算",scratchTitle:"草稿紙",clear:"清除",backToAnswer:"✕ 返回作答",scratchQ:"題目：{q}",
 mathEnter:"先輸入答案喔",mathDone:"答對了！信譽值補滿，繼續抓人",mathLeftMsg:"答對了！還剩 {n} 題",mathWrong:"不對喔，再算一次（可以開草稿紙）",
-resultSeekerWin:"追捕者獲勝！",resultHiderWin:"躲藏者獲勝！",resultWin:"你贏了，+{r} 金幣！",resultWinSingle:"你贏了！",resultSingleNoCoins:" 單機不發金幣（防洗錢），線上模式才有金幣獎勵。",resultLose:"這回合輸了",
-resultAllCaught:" 躲藏者全被抓到了。",resultTimeUp:" 時間到，還有躲藏者沒被抓到，躺贏也是贏。",resultFinal:" 全場結束！",resultNext:" 下一回合攻守輪換。",
+resultSeekerWin:"貓咪獲勝！",resultHiderWin:"包子獲勝！",resultWin:"你贏了，+{r} 金幣！",resultWinSingle:"你贏了！",resultSingleNoCoins:" 單機不發金幣（防洗錢），線上模式才有金幣獎勵。",resultLose:"這回合輸了",
+resultAllCaught:" 包子全被抓到了。",resultTimeUp:" 時間到，還有包子沒被抓到，躺贏也是贏。",resultFinal:" 全場結束！",resultNext:" 下一回合攻守輪換。",
 thPlayer:"玩家",thRole:"身分",thCoins:"金幣",yourCoins:"你的金幣：",nextRound:"下一回合",backMenu:"回主選單",goShop:"去商城",caughtTag:"（被抓）",
-hudLeftLabel:"還沒抓到的躲藏者",cred:"信譽值",taunt:"嘲諷",tauntCancel:"取消",grab:"抓！",push:"推！",roundHud:"第 {a} / {b} 回合",
-roleSeekerChip:"追捕者・找人（{sp}）",roleHiderChip:"躲藏者・躲藏（{sp}）",cat:"貓",rabbit:"兔子",quit:"離開",quitGame:"✕ 離開",confirmQuit:"確定離開？",closeMap:"✕ 關閉地圖",penTool:"✎ 筆",eraserTool:"橡皮擦",
+hudLeftLabel:"還沒抓到的包子",cred:"信譽值",taunt:"嘲諷",tauntCancel:"取消",grab:"抓！",push:"推！",roundHud:"第 {a} / {b} 回合",
+roleSeekerChip:"貓咪・找包子",roleHiderChip:"包子・躲藏偽裝",cat:"貓",bun:"包子",quit:"離開",quitGame:"✕ 離開",confirmQuit:"確定離開？",closeMap:"✕ 關閉地圖",penTool:"✎ 筆",eraserTool:"橡皮擦",
 minimapTitle:"點開大地圖",bigMapClose:"點一下關閉地圖",
 feedNoise:"聽到動靜！小地圖上有聲響標記",feedTaunt:"聽到嘲諷聲：{name}「{line}」",feedTauntYou:"你嘲諷：「{line}」（只有聲音）",feedWrongNpc:"{name} 抓錯 NPC，信譽值 -30",
 feedMath:"{name} 信譽值用完，正在做數學題…",feedCaught:"{a} 抓到了 {b}！",toastEatSpeed:"吃飽了！速度提升",
@@ -533,44 +538,44 @@ toastMiss:"沒抓到，手沒碰到！再靠近一點",toastNpcInv:"抓到 NPC�
 toastWrongNpc:"抓錯了！那是 NPC，信譽值 -30",toastConfuse:"對方混淆藥水生效中，抓了不算！",bubbleConfuse:"嘿嘿，混淆中抓不到",
 bubbleCaught:"被抓到了！",toastYouCaught:"你被抓到了！等隊友撐到時間結束，躺贏也是贏",toastYouGot:"抓到 {name} 了！",
 potionNone:"沒有{name}了（單機每回合免費各給 1 個，或去商城用金幣買）",potionOnly:"{name}是{role}專用的",potionDrink:"喝下{name}！（{d} 秒）",
-hotspotName:"熱點藥水",hotspotShort:"熱點",hotspotDesc:"小地圖上出現紅色範圍圈 10 秒，躲藏者就在圈圈範圍內的某處，但不知道確切位置、也看不出是哪一隻。追捕者專用。",
+hotspotName:"熱點藥水",hotspotShort:"熱點",hotspotDesc:"小地圖上出現紅色範圍圈 10 秒，包子就在圈圈範圍內的某處，但不知道確切位置、也看不出是哪一隻。貓咪專用。",
 speedName:"加速藥水",speedShort:"加速",speedDesc:"移動速度大幅提升 5 秒，追人逃跑都好用。追捕者躲藏者都能用。",
-invisibleName:"隱形藥水",invisibleShort:"隱形",invisibleDesc:"隱身 30 秒，連熱點藥水都找不到你。躲藏者專用。",
-confuseName:"混淆藥水",confuseShort:"混淆",confuseDesc:"交給 AI 操控 40 秒，完全混進 NPC 裡，期間被抓也不算數。躲藏者專用。",
-invincibleName:"無敵藥水",invincibleShort:"無敵",invincibleDesc:"30 秒內無限抓人，抓錯 NPC 不扣信譽值。追捕者專用。",
-roundStart:"第 {n} 回合開始！追捕者：{names}",feedSeekerGoal:"找出混在 NPC 裡的真躲藏者，伸手抓他們！",
-feedHiderGoal:"混進 NPC 裡躲好，撐到時間結束就贏",feedHiderNoTaunt:"躲藏者不能嘲諷；推箱子會發出動靜，小心",
-toastPushCrate:"推倒了箱子，發出好大動靜！",toastNoPush:"附近沒有可以推的東西",toastHiderNoTaunt:"躲藏者不能嘲諷喔",
-toastEatCan:"吃了貓罐頭，跑更快了！",toastEatFeed:"吃了飼料，跑更快了！",you:"你",robotSuffix:"（機器人）",lobbyConnecting:"連線中…",lobbyHostWait:"房間開好了！把上面房號 {room} 告訴朋友，請他們選「加入房間」輸入房號進來。",lobbyGuestWait:"已加入房間，等房主按開始…",lobbyNeedTwo:"還差一位真人玩家才能開始（至少 2 人，防洗錢）；人數不足 5 人會補機器人躲藏者。",lobbyFull:"房間滿了，換個房號試試",lobbyStarted:"這一局已經開始了，等下一局或換個房號",connLost:"連線中斷，自動重連中…",connBack:"連線恢復了！",hostLeftMsg:"房主離開了，房間結束",playerJoined:"{name} 加入房間",playerOffline:"{name} 離線了，等待重連…",playerBack:"{name} 回來了",waitingHostNext:"等房主開始下一回合…",netErr:"連不上連線伺服器，自動重試中…（第 {n} 次）",netFail:"連線失敗，請檢查網路後重新進入房間",roomSettings:"地圖 {map}・{rounds} 回合・每回合 {min} 分鐘・最多 {n} 位真人",youTag:"（你）",hostTag:"（房主）",offlineTag:"（離線）",waitingPlayer:"等待玩家加入…",errorPrefix:"發生錯誤："},
-cn:{title:"躲兔猫",logo1:"躲",logo2:"兔",logo3:"猫",tagline:"猫抓兔、兔抓猫——混进一群长得一模一样的家伙里，别被抓到！",
-introHowT:"怎么玩",introHow:"追捕者找人，躲藏者躲藏。地图混着一群同种 NPC，要分辨谁是真玩家。抓错 NPC 扣 30 信誉值，扣完做数学题才能继续抓。",
-introNumT:"人数与回合",introNum:"最多 5 人，不足补机器人（只当躲藏者）。1 人你当追捕者；2 人 1 追 1 躲；3 人 1 追 2 躲；4 人 2 追 2 躲；5 人 2 追 3 躲。可选 1／3／5 回合，每回合 10 分钟，攻守交换。",
-introCtlT:"操作",introCtl:"电脑：WASD 移动、拖曳转视角、左键抓；嘲讽按住右键不放，滑鼠移到想说的那句再放开（躲藏者不能嘲讽）。手机：画面自动转横向，左摇杆移动、右抓人／嘲讽键，移动中可同时抓人、喝药水（三指同时按没问题）；嘲讽按住不放，手指滑到想说的那句再放开。手碰到才算抓到！身边一圈前后左右都抓得到，按抓会自动转向最近的目标伸手。",
-introSceneT:"场景互动",introScene:"地上有猫罐头／兔饲料，吃了跑更快。推倒箱子会发出动静，追捕者小地图看得到声响位置，小心别暴露自己。",
+invisibleName:"隱形藥水",invisibleShort:"隱形",invisibleDesc:"隱身 30 秒，連熱點藥水都找不到你。包子專用。",
+confuseName:"混淆藥水",confuseShort:"混淆",confuseDesc:"交給 AI 操控 40 秒，會自動靠近 NPC 貓偽裝、完全混進貓群裡，期間被抓也不算數。包子專用。",
+invincibleName:"無敵藥水",invincibleShort:"無敵",invincibleDesc:"30 秒內無限抓人，抓錯 NPC 貓不扣信譽值。貓咪專用。",
+roundStart:"第 {n} 回合開始！追捕者：{names}",feedSeekerGoal:"找出混在 NPC 貓裡的假貓咪包子，伸手抓他們！",
+feedHiderGoal:"靠近 NPC 貓按「偽裝」變假貓咪 15 秒，撐到時間結束就贏",feedHiderNoTaunt:"包子不能嘲諷；推箱子會發出動靜，小心",
+toastPushCrate:"推倒了箱子，發出好大動靜！",toastNoPush:"附近沒有可以推的東西",toastHiderNoTaunt:"包子不能嘲諷喔",
+toastEatBun:"吃了蒸籠包子，跑更快了！",you:"你",robotSuffix:"（機器人）",lobbyConnecting:"連線中…",lobbyHostWait:"房間開好了！把上面房號 {room} 告訴朋友，請他們選「加入房間」輸入房號進來。",lobbyGuestWait:"已加入房間，等房主按開始…",lobbyNeedTwo:"還差一位真人玩家才能開始（至少 2 人，防洗錢）；人數不足 5 人會補機器人躲藏者。",lobbyFull:"房間滿了，換個房號試試",lobbyStarted:"這一局已經開始了，等下一局或換個房號",connLost:"連線中斷，自動重連中…",connBack:"連線恢復了！",hostLeftMsg:"房主離開了，房間結束",playerJoined:"{name} 加入房間",playerOffline:"{name} 離線了，等待重連…",playerBack:"{name} 回來了",waitingHostNext:"等房主開始下一回合…",netErr:"連不上連線伺服器，自動重試中…（第 {n} 次）",netFail:"連線失敗，請檢查網路後重新進入房間",roomSettings:"地圖 {map}・{rounds} 回合・每回合 {min} 分鐘・最多 {n} 位真人",youTag:"（你）",hostTag:"（房主）",offlineTag:"（離線）",waitingPlayer:"等待玩家加入…",disguiseBtn:"偽裝成貓咪！",disguiseBuff:"偽裝",disguiseOn:"偽裝成假貓咪了！15 秒後變回包子",disguiseOff:"偽裝結束，變回包子了！",disguiseFail:"附近沒有 NPC 貓，靠近一點再偽裝",errorPrefix:"發生錯誤："},
+cn:{title:"躲猫包",logo1:"躲",logo2:"猫",logo3:"包",tagline:"猫咪找包子——长脚的包子靠近 NPC 猫，就能伪装成假猫咪 15 秒，混进猫群别被抓到！",
+introHowT:"怎么玩",introHow:"猫咪找长脚的包子。地图有一群不同颜色的 NPC 猫（颜色会重复）；包子靠近 NPC 猫按「伪装」，变成跟那只一模一样的假猫咪 15 秒，之后变回包子。抓错 NPC 猫扣 30 信誉，扣完做数学题。",
+introNumT:"人数与回合",introNum:"最多 5 人，不足补机器人包子。单机可选先当猫或先当包子（另一边 AI 补上）；线上 2 人 1 追 1 躲、3 人 1 追 2 躲、4 人 2 追 2 躲、5 人 2 追 3 躲。1／3／5 回合，每回合 10 分钟，攻守交换。",
+introCtlT:"操作",introCtl:"电脑：WASD 移动、拖曳转视角、左键抓，包子靠近 NPC 猫按 E 伪装，嘲讽按住右键滑到那句放开（包子不能嘲讽）。手机：左摇杆移动，右抓人／嘲讽键，靠近 NPC 猫会跳出紫色伪装键，移动中可同时按。手碰到才算抓到，身边一圈都抓得到。伪装中速度跟 NPC 猫一样。",
+introSceneT:"场景互动",introScene:"地上有蒸笼包子，吃了跑更快。有些大建筑物有开门，可以跑进去躲（里面有柜台和蒸笼）；推倒箱子会发出动静，猫咪小地图看得到声响位置。",
 introCoinT:"金币与商城",introCoin:"金币从 0 开始，单机不赚金币（防洗钱）；线上追捕者胜每人 +100、躲藏者胜每人 +80（躺赢也算）。有金币就能在商城买药水（储值未开放）；单机每回合五种药水各免费给 1 个，线上用买的。",
-introMapT:"小地图",introMap:"小地图上方是你面对的方向，会跟着视角转；点一下展开大图。热点药水只显示红色范围圈 10 秒，躲藏者在圈内某处，不标确切位置。嘲讽只有声音，头上没对话框，不暴露位置。",
+introMapT:"小地图",introMap:"小地图上方是你面对的方向，会跟着视角转；点一下展开大图。热点药水只显示红色范围圈 10 秒，包子在圈内某处，不标确切位置。嘲讽只有声音，头上没对话框，不暴露位置。",
 startPlay:"开始玩",skip:"跳过 ≫",coins:"金币",startGame:"开始游戏",shop:"商城",howTo:"看玩法介绍",
-menuNote:"追捕者可以是猫也可以是兔子，每回合攻守交换。",back:"← 返回",topup:"储值金币（敬请期待）",topupTitle:"尚未开放",
+menuNote:"猫咪永远找包子、包子永远躲藏，每回合攻守交换。",back:"← 返回",topup:"储值金币（敬请期待）",topupTitle:"尚未开放",
 shopNote:"有游戏金币就可以买药水，买到的放进背包，游戏中点药水图示或按数字键 1–5 使用；储值（真钱）尚未开放。单机每回合五种药水各免费给 1 个（先用免费的，不扣背包）；线上不免费给，用商城买的。金币一开始是 0，单机不发金币（防洗钱），线上靠赢回合赚：追捕者胜 +100、躲藏者胜 +80。",
 buyBtn:"买 1 个・{p} 金币",ownedN:"背包里有 {n} 个",buyOk:"买到了！{name} 已放进背包（现在 {n} 个），游戏中就能用。",buyNoCoins:"金币不够！{name} 要 {p} 金币，你只有 {c}。线上赢回合赚金币：追捕者胜 +100、躲藏者胜 +80。",
-modeTitle:"选择模式",single:"单人模式",singleDesc:"你当追捕者，抓混在 NPC 里的机器人躲藏者",online:"线上房间",onlineDesc:"输入数字房号，人数不足自动补机器人",createRoom:"创建房间",createRoomDesc:"设定地图与回合，拿到房号给朋友",joinRoom:"加入房间",joinRoomDesc:"输入朋友给的房号，直接进去",joinTitle:"加入房间",joinNote:"输入朋友给你的房号，按「加入房间」就直接进去，不用设定任何东西。地图、回合都跟房主的设定走。",joinEmpty:"请先输入房号（数字）",roomCodeLabel:"房号",copyCode:"复制房号",copied:"已复制！",retryBtn:"再试一次",retryNewCode:"换个房号创建",lobbyLooking:"正在找房号 {room} 的房间…",lobbyCreating:"正在开房间…",lobbyNotFound:"找不到房号 {room} 的房间。请确认房主已经按「创建房间」开好房、房号没有打错，再按「再试一次」。",lobbyTaken:"房号 {room} 已经有人在用了。按下面按钮换一个新房号创建，或自己改房号。",
+modeTitle:"选择模式",single:"单人模式",singleDesc:"可选当猫咪找包子，或当包子伪装躲猫咪",online:"线上房间",onlineDesc:"输入数字房号，人数不足自动补机器人",createRoom:"创建房间",createRoomDesc:"设定地图与回合，拿到房号给朋友",joinRoom:"加入房间",joinRoomDesc:"输入朋友给的房号，直接进去",joinTitle:"加入房间",joinNote:"输入朋友给你的房号，按「加入房间」就直接进去，不用设定任何东西。地图、回合都跟房主的设定走。",joinEmpty:"请先输入房号（数字）",roomCodeLabel:"房号",copyCode:"复制房号",copied:"已复制！",retryBtn:"再试一次",retryNewCode:"换个房号创建",lobbyLooking:"正在找房号 {room} 的房间…",lobbyCreating:"正在开房间…",lobbyNotFound:"找不到房号 {room} 的房间。请确认房主已经按「创建房间」开好房、房号没有打错，再按「再试一次」。",lobbyTaken:"房号 {room} 已经有人在用了。按下面按钮换一个新房号创建，或自己改房号。",
 setupOnline:"线上房间设定",setupSingle:"单人模式设定",roomLabel:"房间号码（数字）",roomPh:"例如 8888",roomRandom:"随机房号",
 roomNote:"按下面「创建房间」开房后，把房号告诉朋友，请他们选「加入房间」输入房号。至少 2 位真人才能开始，不足 5 人的空位补机器人躲藏者。",playersLabel:"真人玩家上限（最多 5 人）",mapLabel:"地图",
-roundsLabel:"回合数",speciesLabel:"追捕者是哪一种动物？",roleLabel:"你想先当哪一边？（每回合交换）",timeLabel:"每回合时间",enterGame:"进入游戏",
+roundsLabel:"回合数",speciesLabel:"猫咪找包子",roleLabel:"你想先当猫咪还是包子？（每回合交换）",timeLabel:"每回合时间",enterGame:"进入游戏",
 playersOpt:"{n} 人",splitDesc:"{a} 追 {b} 躲",splitBots:"，补 {n} 机器人",roundsOpt:"{n} 回合",
-catSeeker:"猫咪当追捕者",catSeekerDesc:"兔子躲起来",rabSeeker:"兔子当追捕者",rabSeekerDesc:"猫咪躲起来",
-roleSeekerFirst:"先当追捕者（找人）",roleHiderFirst:"先当躲藏者（躲藏）",min10:"10 分钟",min10Desc:"正式回合",min3:"3 分钟",min3Desc:"快速一局",
+catSeeker:"猫咪当追捕者",catSeekerDesc:"包子躲起来",rabSeeker:"猫咪当追捕者",rabSeekerDesc:"包子躲起来",
+roleSeekerFirst:"先当猫咪（找包子）",roleHiderFirst:"先当包子（躲藏伪装）",min10:"10 分钟",min10Desc:"正式回合",min3:"3 分钟",min3Desc:"快速一局",
 map_street:"台湾老街",map_streetDesc:"骑楼、招牌、机车与庙口广场",map_night:"夜市巷弄",map_nightDesc:"摊位、灯笼与热闹小巷",map_harbor:"海边小镇",map_harborDesc:"渔港、灯塔与彩色小屋",
 lobbyRoom:"房间 {room}",lobbyWait:"等待玩家加入…人数不足会自动补机器人躲藏者。",lobbyReady:"全员到齐，可以开始了！",leaveRoom:"离开房间",
-robotHider:"机器人・躲藏者",seeker:"追捕者",hider:"躲藏者",
+robotHider:"机器人・包子",seeker:"猫咪（追捕者）",hider:"包子（躲藏者）",
 mathTitle:"信誉值用完了！",mathNote1:"抓错太多次了。答对",mathNote2:"题数学，信誉值补满才能继续抓人。（还剩",mathNote3:"题）",
 answerPh:"答案",submit:"送出",scratchBtn:"✎ 开草稿纸计算",scratchTitle:"草稿纸",clear:"清除",backToAnswer:"✕ 返回作答",scratchQ:"题目：{q}",
 mathEnter:"先输入答案喔",mathDone:"答对了！信誉值补满，继续抓人",mathLeftMsg:"答对了！还剩 {n} 题",mathWrong:"不对喔，再算一次（可以开草稿纸）",
-resultSeekerWin:"追捕者获胜！",resultHiderWin:"躲藏者获胜！",resultWin:"你赢了，+{r} 金币！",resultWinSingle:"你赢了！",resultSingleNoCoins:" 单机不发金币（防洗钱），线上模式才有金币奖励。",resultLose:"这回合输了",
-resultAllCaught:" 躲藏者全被抓到了。",resultTimeUp:" 时间到，还有躲藏者没被抓到，躺赢也是赢。",resultFinal:" 全场结束！",resultNext:" 下一回合攻守轮换。",
+resultSeekerWin:"猫咪获胜！",resultHiderWin:"包子获胜！",resultWin:"你赢了，+{r} 金币！",resultWinSingle:"你赢了！",resultSingleNoCoins:" 单机不发金币（防洗钱），线上模式才有金币奖励。",resultLose:"这回合输了",
+resultAllCaught:" 包子全被抓到了。",resultTimeUp:" 时间到，还有包子没被抓到，躺赢也是赢。",resultFinal:" 全场结束！",resultNext:" 下一回合攻守轮换。",
 thPlayer:"玩家",thRole:"身分",thCoins:"金币",yourCoins:"你的金币：",nextRound:"下一回合",backMenu:"回主选单",goShop:"去商城",caughtTag:"（被抓）",
-hudLeftLabel:"还没抓到的躲藏者",cred:"信誉值",taunt:"嘲讽",tauntCancel:"取消",grab:"抓！",push:"推！",roundHud:"第 {a} / {b} 回合",
-roleSeekerChip:"追捕者・找人（{sp}）",roleHiderChip:"躲藏者・躲藏（{sp}）",cat:"猫",rabbit:"兔子",quit:"离开",quitGame:"✕ 离开",confirmQuit:"确定离开？",closeMap:"✕ 关闭地图",penTool:"✎ 笔",eraserTool:"橡皮擦",
+hudLeftLabel:"还没抓到的包子",cred:"信誉值",taunt:"嘲讽",tauntCancel:"取消",grab:"抓！",push:"推！",roundHud:"第 {a} / {b} 回合",
+roleSeekerChip:"猫咪・找包子",roleHiderChip:"包子・躲藏伪装",cat:"猫",bun:"包子",quit:"离开",quitGame:"✕ 离开",confirmQuit:"确定离开？",closeMap:"✕ 关闭地图",penTool:"✎ 笔",eraserTool:"橡皮擦",
 minimapTitle:"点开大地图",bigMapClose:"点一下关闭地图",
 feedNoise:"听到动静！小地图上有声响标记",feedTaunt:"听到嘲讽声：{name}「{line}」",feedTauntYou:"你嘲讽：「{line}」（只有声音）",feedWrongNpc:"{name} 抓错 NPC，信誉值 -30",
 feedMath:"{name} 信誉值用完，正在做数学题…",feedCaught:"{a} 抓到了 {b}！",toastEatSpeed:"吃饱了！速度提升",
@@ -578,44 +583,44 @@ toastMiss:"没抓到，手没碰到！再靠近一点",toastNpcInv:"抓到 NPC�
 toastWrongNpc:"抓错了！那是 NPC，信誉值 -30",toastConfuse:"对方混淆药水生效中，抓了不算！",bubbleConfuse:"嘿嘿，混淆中抓不到",
 bubbleCaught:"被抓到了！",toastYouCaught:"你被抓到了！等队友撑到时间结束，躺赢也是赢",toastYouGot:"抓到 {name} 了！",
 potionNone:"没有{name}了（单机每回合免费各给 1 个，或去商城用金币买）",potionOnly:"{name}是{role}专用的",potionDrink:"喝下{name}！（{d} 秒）",
-hotspotName:"热点药水",hotspotShort:"热点",hotspotDesc:"小地图上出现红色范围圈 10 秒，躲藏者就在圈圈范围内的某处，但不知道确切位置、也看不出是哪一只。追捕者专用。",
+hotspotName:"热点药水",hotspotShort:"热点",hotspotDesc:"小地图上出现红色范围圈 10 秒，包子就在圈圈范围内的某处，但不知道确切位置、也看不出是哪一只。猫咪专用。",
 speedName:"加速药水",speedShort:"加速",speedDesc:"移动速度大幅提升 5 秒，追人逃跑都好用。追捕者躲藏者都能用。",
-invisibleName:"隐形药水",invisibleShort:"隐形",invisibleDesc:"隐身 30 秒，连热点药水都找不到你。躲藏者专用。",
-confuseName:"混淆药水",confuseShort:"混淆",confuseDesc:"交给 AI 操控 40 秒，完全混进 NPC 里，期间被抓也不算数。躲藏者专用。",
-invincibleName:"无敌药水",invincibleShort:"无敌",invincibleDesc:"30 秒内无限抓人，抓错 NPC 不扣信誉值。追捕者专用。",
-roundStart:"第 {n} 回合开始！追捕者：{names}",feedSeekerGoal:"找出混在 NPC 里的真躲藏者，伸手抓他们！",
-feedHiderGoal:"混进 NPC 里躲好，撑到时间结束就赢",feedHiderNoTaunt:"躲藏者不能嘲讽；推箱子会发出动静，小心",
-toastPushCrate:"推倒了箱子，发出好大动静！",toastNoPush:"附近没有可以推的东西",toastHiderNoTaunt:"躲藏者不能嘲讽喔",
-toastEatCan:"吃了猫罐头，跑更快了！",toastEatFeed:"吃了饲料，跑更快了！",you:"你",robotSuffix:"（机器人）",lobbyConnecting:"连线中…",lobbyHostWait:"房间开好了！把上面房号 {room} 告诉朋友，请他们选「加入房间」输入房号进来。",lobbyGuestWait:"已加入房间，等房主按开始…",lobbyNeedTwo:"还差一位真人玩家才能开始（至少 2 人，防洗钱）；人数不足 5 人会补机器人躲藏者。",lobbyFull:"房间满了，换个房号试试",lobbyStarted:"这一局已经开始了，等下一局或换个房号",connLost:"连线中断，自动重连中…",connBack:"连线恢复了！",hostLeftMsg:"房主离开了，房间结束",playerJoined:"{name} 加入房间",playerOffline:"{name} 离线了，等待重连…",playerBack:"{name} 回来了",waitingHostNext:"等房主开始下一回合…",netErr:"连不上连线服务器，自动重试中…（第 {n} 次）",netFail:"连线失败，请检查网络后重新进入房间",roomSettings:"地图 {map}・{rounds} 回合・每回合 {min} 分钟・最多 {n} 位真人",youTag:"（你）",hostTag:"（房主）",offlineTag:"（离线）",waitingPlayer:"等待玩家加入…",errorPrefix:"发生错误："},
-en:{title:"Hide Bunny Cat",logo1:"Hide ",logo2:"Bunny ",logo3:"Cat",tagline:"Cats chase bunnies, bunnies chase cats — blend into a crowd of look-alikes and don't get caught!",
-introHowT:"How to play",introHow:"Seekers hunt, hiders hide among look-alike NPCs — spot the real players. Grabbing an NPC costs 30 reputation; at zero, solve math to keep grabbing.",
-introNumT:"Players & rounds",introNum:"Up to 5 players; robots fill empty slots (hiders only). Solo: you seek. 2P 1/1, 3P 1/2, 4P 2/2, 5P 2/3 (seekers/hiders). 1/3/5 rounds, 10 min each, sides swap.",
-introCtlT:"Controls",introCtl:"PC: WASD move, drag to look, left-click grab; hold right-click for the taunt wheel, slide to a line and release to say it (hiders can't taunt). Phone: auto-landscape, left joystick, right grab/taunt buttons — grab and drink potions while moving (three fingers at once is fine); hold taunt, slide to a line, release. Your hand must touch them! Anyone right beside you — front, back or side — can be grabbed; pressing grab auto-turns you toward the nearest target.",
-introSceneT:"World interactions",introScene:"Cat food / bunny feed makes you faster. Knocking crates makes noise seekers see on the minimap — don't give yourself away.",
+invisibleName:"隐形药水",invisibleShort:"隐形",invisibleDesc:"隐身 30 秒，连热点药水都找不到你。包子专用。",
+confuseName:"混淆药水",confuseShort:"混淆",confuseDesc:"交给 AI 操控 40 秒，会自动靠近 NPC 猫伪装、完全混进猫群里，期间被抓也不算数。包子专用。",
+invincibleName:"无敌药水",invincibleShort:"无敌",invincibleDesc:"30 秒内无限抓人，抓错 NPC 猫不扣信誉值。猫咪专用。",
+roundStart:"第 {n} 回合开始！追捕者：{names}",feedSeekerGoal:"找出混在 NPC 猫里的假猫咪包子，伸手抓他们！",
+feedHiderGoal:"靠近 NPC 猫按「伪装」变假猫咪 15 秒，撑到时间结束就赢",feedHiderNoTaunt:"包子不能嘲讽；推箱子会发出动静，小心",
+toastPushCrate:"推倒了箱子，发出好大动静！",toastNoPush:"附近没有可以推的东西",toastHiderNoTaunt:"包子不能嘲讽喔",
+toastEatBun:"吃了蒸笼包子，跑更快了！",you:"你",robotSuffix:"（机器人）",lobbyConnecting:"连线中…",lobbyHostWait:"房间开好了！把上面房号 {room} 告诉朋友，请他们选「加入房间」输入房号进来。",lobbyGuestWait:"已加入房间，等房主按开始…",lobbyNeedTwo:"还差一位真人玩家才能开始（至少 2 人，防洗钱）；人数不足 5 人会补机器人躲藏者。",lobbyFull:"房间满了，换个房号试试",lobbyStarted:"这一局已经开始了，等下一局或换个房号",connLost:"连线中断，自动重连中…",connBack:"连线恢复了！",hostLeftMsg:"房主离开了，房间结束",playerJoined:"{name} 加入房间",playerOffline:"{name} 离线了，等待重连…",playerBack:"{name} 回来了",waitingHostNext:"等房主开始下一回合…",netErr:"连不上连线服务器，自动重试中…（第 {n} 次）",netFail:"连线失败，请检查网络后重新进入房间",roomSettings:"地图 {map}・{rounds} 回合・每回合 {min} 分钟・最多 {n} 位真人",youTag:"（你）",hostTag:"（房主）",offlineTag:"（离线）",waitingPlayer:"等待玩家加入…",disguiseBtn:"伪装成猫咪！",disguiseBuff:"伪装",disguiseOn:"伪装成假猫咪了！15 秒后变回包子",disguiseOff:"伪装结束，变回包子了！",disguiseFail:"附近没有 NPC 猫，靠近一点再伪装",errorPrefix:"发生错误："},
+en:{title:"Hide Cat Bun",logo1:"Hide ",logo2:"Cat ",logo3:"Bun",tagline:"Cats hunt buns — a long-legged bun next to an NPC cat can disguise as a fake cat for 15 seconds. Blend into the cat crowd!",
+introHowT:"How to play",introHow:"Cats hunt long-legged buns. NPC cats come in a few repeating colors; a bun next to one gets a Disguise button — become a fake cat identical to that NPC for 15 seconds, then back to a bun. Grabbing an NPC cat costs 30 reputation.",
+introNumT:"Players & rounds",introNum:"Up to 5 players; robot buns fill empty slots. Solo: pick cat or bun first, AI fills the other side. Online 2P 1/1, 3P 1/2, 4P 2/2, 5P 2/3. 1/3/5 rounds, 10 min each, sides swap.",
+introCtlT:"Controls",introCtl:"PC: WASD move, drag to look, left-click grab; bun next to an NPC cat presses E to disguise; hold right-click for taunts (buns can't). Phone: left joystick, right grab/taunt buttons, purple Disguise button pops up near an NPC cat. Your hand must touch them — anyone beside you can be grabbed. Disguised speed matches NPC cats.",
+introSceneT:"World interactions",introScene:"Steamer buns make you faster. Some big buildings have open doors — run inside to hide. Knocking crates makes noise cats see on the minimap.",
 introCoinT:"Coins & shop",introCoin:"Coins start at 0; solo awards none (anti-farming). Online: seekers +100 each, hiders +80 each (even if caught). Spend coins on potions in the shop (real-money top-up not open yet); solo gives 1 free of each potion per round, online uses bought ones.",
-introMapT:"Minimap",introMap:"Top of the minimap is where you face; it rotates with your view — tap to expand. Hotspot shows only a red area circle for 10s: a hider is somewhere inside, no exact spot. Taunts are sound only, no bubble overhead.",
+introMapT:"Minimap",introMap:"Top of the minimap is where you face; it rotates with your view — tap to expand. Hotspot shows only a red area circle for 10s: a bun is somewhere inside, no exact spot. Taunts are sound only, no bubble overhead.",
 startPlay:"Play",skip:"Skip ≫",coins:"coins",startGame:"Start game",shop:"Shop",howTo:"How to play",
-menuNote:"The seeker can be a cat or a bunny; sides swap every round.",back:"← Back",topup:"Buy coins (coming soon)",topupTitle:"Not available yet",
+menuNote:"Cats always hunt buns, buns always hide; sides swap every round.",back:"← Back",topup:"Buy coins (coming soon)",topupTitle:"Not available yet",
 shopNote:"Spend game coins on potions — bought potions go in your bag; tap the potion icon or press 1–5 in game. Real-money top-up is not open yet. Solo gives 1 free of each potion per round (free ones are used first, bag untouched); online gives none free, use bought ones. You start with 0 coins; solo awards none (anti-farming), online wins earn seekers +100, hiders +80.",
 buyBtn:"Buy 1 · {p} coins",ownedN:"In bag: {n}",buyOk:"Bought! {name} is in your bag ({n} now) — usable in game.",buyNoCoins:"Not enough coins! {name} costs {p}, you have {c}. Win online rounds to earn: seekers +100, hiders +80.",
-modeTitle:"Choose mode",single:"Solo mode",singleDesc:"You seek: catch robot hiders hiding among NPCs",online:"Online room",onlineDesc:"Enter a numeric room code; robots fill empty slots",createRoom:"Create room",createRoomDesc:"Set map & rounds, get a code for friends",joinRoom:"Join room",joinRoomDesc:"Enter a friend's room code and hop in",joinTitle:"Join room",joinNote:"Enter the room code your friend gave you and tap Join room — nothing else to set up. Map and rounds follow the host.",joinEmpty:"Please enter the room code (numbers) first",roomCodeLabel:"Room code",copyCode:"Copy code",copied:"Copied!",retryBtn:"Try again",retryNewCode:"Create with a new code",lobbyLooking:"Looking for room {room}…",lobbyCreating:"Creating your room…",lobbyNotFound:"Room {room} not found. Make sure the host already tapped Create room and the code is right, then tap Try again.",lobbyTaken:"Room code {room} is already in use. Tap below to create with a new code, or change the code yourself.",
+modeTitle:"Choose mode",single:"Solo mode",singleDesc:"Play the cat hunting buns, or the bun disguising as a cat",online:"Online room",onlineDesc:"Enter a numeric room code; robots fill empty slots",createRoom:"Create room",createRoomDesc:"Set map & rounds, get a code for friends",joinRoom:"Join room",joinRoomDesc:"Enter a friend's room code and hop in",joinTitle:"Join room",joinNote:"Enter the room code your friend gave you and tap Join room — nothing else to set up. Map and rounds follow the host.",joinEmpty:"Please enter the room code (numbers) first",roomCodeLabel:"Room code",copyCode:"Copy code",copied:"Copied!",retryBtn:"Try again",retryNewCode:"Create with a new code",lobbyLooking:"Looking for room {room}…",lobbyCreating:"Creating your room…",lobbyNotFound:"Room {room} not found. Make sure the host already tapped Create room and the code is right, then tap Try again.",lobbyTaken:"Room code {room} is already in use. Tap below to create with a new code, or change the code yourself.",
 setupOnline:"Online room setup",setupSingle:"Solo setup",roomLabel:"Room code (numbers)",roomPh:"e.g. 8888",roomRandom:"Random code",
 roomNote:"Tap Create room below, then tell friends the code — they pick Join room and enter it. At least 2 real players to start; robots fill slots under 5.",playersLabel:"Max real players (up to 5)",mapLabel:"Map",
-roundsLabel:"Rounds",speciesLabel:"Which animal seeks?",roleLabel:"Which side first? (swaps each round)",timeLabel:"Round length",enterGame:"Enter game",
+roundsLabel:"Rounds",speciesLabel:"Cats hunt buns",roleLabel:"Cat or bun first? (swaps each round)",timeLabel:"Round length",enterGame:"Enter game",
 playersOpt:"{n} players",splitDesc:"{a} seeker · {b} hider",splitBots:", +{n} robots",roundsOpt:"{n} round(s)",
-catSeeker:"Cats seek",catSeekerDesc:"Bunnies hide",rabSeeker:"Bunnies seek",rabSeekerDesc:"Cats hide",
-roleSeekerFirst:"Seek first (hunt)",roleHiderFirst:"Hide first",min10:"10 min",min10Desc:"Full round",min3:"3 min",min3Desc:"Quick game",
+catSeeker:"Cats seek",catSeekerDesc:"Buns hide",rabSeeker:"Cats seek",rabSeekerDesc:"Buns hide",
+roleSeekerFirst:"Cat first (hunt buns)",roleHiderFirst:"Bun first (hide & disguise)",min10:"10 min",min10Desc:"Full round",min3:"3 min",min3Desc:"Quick game",
 map_street:"Taiwan Old Street",map_streetDesc:"Arcades, signs, scooters & temple plaza",map_night:"Night Market Alleys",map_nightDesc:"Stalls, lanterns & busy lanes",map_harbor:"Seaside Town",map_harborDesc:"Harbor, lighthouse & colorful houses",
 lobbyRoom:"Room {room}",lobbyWait:"Waiting for players… robots will fill empty slots as hiders.",lobbyReady:"Everyone's here — let's go!",leaveRoom:"Leave room",
-robotHider:"Robot · Hider",seeker:"Seeker",hider:"Hider",
+robotHider:"Robot · Bun",seeker:"Cat (seeker)",hider:"Bun (hider)",
 mathTitle:"Out of reputation!",mathNote1:"Too many wrong grabs. Solve",mathNote2:"math problems to refill reputation and keep grabbing. (",mathNote3:"left)",
 answerPh:"Answer",submit:"Submit",scratchBtn:"✎ Open scratch paper",scratchTitle:"Scratch paper",clear:"Clear",backToAnswer:"✕ Back to answer",scratchQ:"Problem: {q}",
 mathEnter:"Enter an answer first",mathDone:"Correct! Reputation refilled — keep grabbing",mathLeftMsg:"Correct! {n} to go",mathWrong:"Not quite — try again (scratch paper helps)",
-resultSeekerWin:"Seekers win!",resultHiderWin:"Hiders win!",resultWin:"You win, +{r} coins!",resultWinSingle:"You win!",resultSingleNoCoins:" Solo mode awards no coins (anti-farming); coins are earned online only.",resultLose:"You lost this round",
-resultAllCaught:" All hiders were caught.",resultTimeUp:" Time's up — some hiders were never caught. Winning by lying low counts!",resultFinal:" Match over!",resultNext:" Sides swap next round.",
+resultSeekerWin:"Cats win!",resultHiderWin:"Buns win!",resultWin:"You win, +{r} coins!",resultWinSingle:"You win!",resultSingleNoCoins:" Solo mode awards no coins (anti-farming); coins are earned online only.",resultLose:"You lost this round",
+resultAllCaught:" All buns were caught.",resultTimeUp:" Time's up — some buns were never caught. Winning by lying low counts!",resultFinal:" Match over!",resultNext:" Sides swap next round.",
 thPlayer:"Player",thRole:"Role",thCoins:"Coins",yourCoins:"Your coins: ",nextRound:"Next round",backMenu:"Main menu",goShop:"Go to shop",caughtTag:" (caught)",
-hudLeftLabel:"Hiders still free",cred:"Reputation",taunt:"Taunt",tauntCancel:"Cancel",grab:"Grab!",push:"Push!",roundHud:"Round {a} / {b}",
-roleSeekerChip:"Seeker · Hunting ({sp})",roleHiderChip:"Hider · Hiding ({sp})",cat:"Cat",rabbit:"Bunny",quit:"Leave",quitGame:"✕ Leave",confirmQuit:"Leave for sure?",closeMap:"✕ Close map",penTool:"✎ Pen",eraserTool:"Eraser",
+hudLeftLabel:"Buns still free",cred:"Reputation",taunt:"Taunt",tauntCancel:"Cancel",grab:"Grab!",push:"Push!",roundHud:"Round {a} / {b}",
+roleSeekerChip:"Cat · Hunt buns",roleHiderChip:"Bun · Hide & disguise",cat:"Cat",bun:"Bun",quit:"Leave",quitGame:"✕ Leave",confirmQuit:"Leave for sure?",closeMap:"✕ Close map",penTool:"✎ Pen",eraserTool:"Eraser",
 minimapTitle:"Tap to open big map",bigMapClose:"Tap to close map",
 feedNoise:"You hear something! Noise marker on the minimap",feedTaunt:"You hear a taunt: {name} \"{line}\"",feedTauntYou:"You taunt: \"{line}\" (sound only)",feedWrongNpc:"{name} grabbed an NPC, reputation -30",
 feedMath:"{name} ran out of reputation and is doing math…",feedCaught:"{a} caught {b}!",toastEatSpeed:"Yum! Speed up",
@@ -623,15 +628,15 @@ toastMiss:"Missed — your hand didn't touch! Get closer",toastNpcInv:"That was 
 toastWrongNpc:"Wrong one! That's an NPC, reputation -30",toastConfuse:"Their confuse potion is active — that grab doesn't count!",bubbleConfuse:"Hehe, too confused to catch",
 bubbleCaught:"Got caught!",toastYouCaught:"You got caught! Hope your team lasts until time runs out",toastYouGot:"You caught {name}!",
 potionNone:"No {name} left (solo gives 1 free of each per round, or buy with coins in the shop)",potionOnly:"{name} is for {role}s only",potionDrink:"Drank {name}! ({d}s)",
-hotspotName:"Hotspot Potion",hotspotShort:"Hotspot",hotspotDesc:"Shows a red area circle on the minimap for 10 seconds — a hider is somewhere inside it, but not exactly where, and not which one. Seekers only.",
+hotspotName:"Hotspot Potion",hotspotShort:"Hotspot",hotspotDesc:"Shows a red area circle on the minimap for 10 seconds — a bun is somewhere inside it, but not exactly where, and not which one. Cats only.",
 speedName:"Speed Potion",speedShort:"Speed",speedDesc:"Move much faster for 5 seconds — great for chasing or fleeing. Both sides.",
-invisibleName:"Invisible Potion",invisibleShort:"Invisible",invisibleDesc:"Invisible for 30 seconds; even hotspot can't find you. Hiders only.",
-confuseName:"Confuse Potion",confuseShort:"Confuse",confuseDesc:"AI takes over for 40 seconds and blends you into the NPCs; grabs don't count. Hiders only.",
-invincibleName:"Invincible Potion",invincibleShort:"Invincible",invincibleDesc:"Grab freely for 30 seconds; wrong NPC grabs cost no reputation. Seekers only.",
-roundStart:"Round {n} starts! Seekers: {names}",feedSeekerGoal:"Find the real hiders among the NPCs and grab them!",
-feedHiderGoal:"Blend in with the NPCs and last until time runs out",feedHiderNoTaunt:"Hiders can't taunt; pushing crates makes noise — careful",
-toastPushCrate:"You knocked over a crate — what a racket!",toastNoPush:"Nothing nearby to push",toastHiderNoTaunt:"Hiders can't taunt",
-toastEatCan:"Ate cat food — running faster!",toastEatFeed:"Ate feed — running faster!",you:"You",robotSuffix:" (robot)",lobbyConnecting:"Connecting…",lobbyHostWait:"Room is open! Tell friends the code {room} above — they pick Join room and enter it.",lobbyGuestWait:"Joined the room — waiting for the host to start…",lobbyNeedTwo:"One more real player needed to start (at least 2, anti-farming); robots fill slots under 5.",lobbyFull:"Room is full — try another code",lobbyStarted:"This match already started — wait for the next one or use another code",connLost:"Connection lost — reconnecting automatically…",connBack:"Connection restored!",hostLeftMsg:"The host left — room closed",playerJoined:"{name} joined the room",playerOffline:"{name} went offline — waiting to reconnect…",playerBack:"{name} is back",waitingHostNext:"Waiting for the host to start the next round…",netErr:"Cannot reach the connection server — retrying automatically… (try {n})",netFail:"Connection failed — check your network and re-enter the room",roomSettings:"Map {map} · {rounds} round(s) · {min} min each · up to {n} real players",youTag:" (you)",hostTag:" (host)",offlineTag:" (offline)",waitingPlayer:"Waiting for players…",errorPrefix:"Error: "}
+invisibleName:"Invisible Potion",invisibleShort:"Invisible",invisibleDesc:"Invisible for 30 seconds; even hotspot can't find you. Buns only.",
+confuseName:"Confuse Potion",confuseShort:"Confuse",confuseDesc:"AI takes over for 40 seconds, auto-disguises next to NPC cats and blends into the crowd; grabs don't count. Buns only.",
+invincibleName:"Invincible Potion",invincibleShort:"Invincible",invincibleDesc:"Grab freely for 30 seconds; wrong NPC-cat grabs cost no reputation. Cats only.",
+roundStart:"Round {n} starts! Seekers: {names}",feedSeekerGoal:"Find the fake-cat buns among the NPC cats and grab them!",
+feedHiderGoal:"Get next to an NPC cat and tap Disguise to become a fake cat for 15s",feedHiderNoTaunt:"Buns can't taunt; pushing crates makes noise — careful",
+toastPushCrate:"You knocked over a crate — what a racket!",toastNoPush:"Nothing nearby to push",toastHiderNoTaunt:"Buns can't taunt",
+toastEatBun:"Ate a steamer bun — running faster!",you:"You",robotSuffix:" (robot)",lobbyConnecting:"Connecting…",lobbyHostWait:"Room is open! Tell friends the code {room} above — they pick Join room and enter it.",lobbyGuestWait:"Joined the room — waiting for the host to start…",lobbyNeedTwo:"One more real player needed to start (at least 2, anti-farming); robots fill slots under 5.",lobbyFull:"Room is full — try another code",lobbyStarted:"This match already started — wait for the next one or use another code",connLost:"Connection lost — reconnecting automatically…",connBack:"Connection restored!",hostLeftMsg:"The host left — room closed",playerJoined:"{name} joined the room",playerOffline:"{name} went offline — waiting to reconnect…",playerBack:"{name} is back",waitingHostNext:"Waiting for the host to start the next round…",netErr:"Cannot reach the connection server — retrying automatically… (try {n})",netFail:"Connection failed — check your network and re-enter the room",roomSettings:"Map {map} · {rounds} round(s) · {min} min each · up to {n} real players",youTag:" (you)",hostTag:" (host)",offlineTag:" (offline)",waitingPlayer:"Waiting for players…",disguiseBtn:"Disguise as a cat!",disguiseBuff:"Disguise",disguiseOn:"You're a fake cat now! Back to a bun in 15s",disguiseOff:"Disguise over — you're a bun again!",disguiseFail:"No NPC cat nearby — get closer to disguise",errorPrefix:"Error: "}
 };
 function t(key,vars){var str=(I18N[LANG]&&I18N[LANG][key])||I18N.tw[key]||key;
  if(vars)for(var k in vars)str=str.split("{"+k+"}").join(vars[k]);return str}
@@ -679,7 +684,7 @@ function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+Strin
 var AC=null;
 function audio(){try{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended"){var p=AC.resume();if(p&&p.catch)p.catch(function(){})}}catch(e){}return AC}
 function beep(freq,dur,type,vol,slide){try{var ac=audio();if(!ac)return;var o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.value=freq;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+dur);g.gain.setValueAtTime(vol||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){/* 音效失敗絕不擋遊戲流程 */}}
-var SFX={click:function(){beep(660,.07,"triangle",.08)},grab:function(){beep(300,.14,"triangle",.14,620)},caught:function(){beep(880,.16,"triangle",.15);setTimeout(function(){beep(1174,.22,"triangle",.15)},110)},wrong:function(){beep(180,.28,"sawtooth",.09,110)},coin:function(){beep(1318,.1,"square",.06);setTimeout(function(){beep(1760,.16,"square",.06)},80)},eat:function(){beep(520,.08,"sine",.1,380)},taunt:function(){beep(980,.1,"sine",.11,1400);setTimeout(function(){beep(1400,.12,"sine",.11,980)},120)},potion:function(){beep(740,.2,"sine",.12,1480)},noise:function(){beep(140,.18,"square",.1,80)},win:function(){[784,988,1175,1568].forEach(function(f,i){setTimeout(function(){beep(f,.24,"triangle",.14)},i*130)})},lose:function(){[587,494,392].forEach(function(f,i){setTimeout(function(){beep(f,.26,"triangle",.12)},i*160)})}};
+var SFX={click:function(){beep(660,.07,"triangle",.08)},grab:function(){beep(300,.14,"triangle",.14,620)},caught:function(){beep(880,.16,"triangle",.15);setTimeout(function(){beep(1174,.22,"triangle",.15)},110)},wrong:function(){beep(180,.28,"sawtooth",.09,110)},coin:function(){beep(1318,.1,"square",.06);setTimeout(function(){beep(1760,.16,"square",.06)},80)},eat:function(){beep(520,.08,"sine",.1,380)},taunt:function(){beep(980,.1,"sine",.11,1400);setTimeout(function(){beep(1400,.12,"sine",.11,980)},120)},potion:function(){beep(740,.2,"sine",.12,1480)},disguise:function(){beep(520,.16,"sine",.12,1040);setTimeout(function(){beep(1040,.14,"sine",.1,1560)},90)},noise:function(){beep(140,.18,"square",.1,80)},win:function(){[784,988,1175,1568].forEach(function(f,i){setTimeout(function(){beep(f,.24,"triangle",.14)},i*130)})},lose:function(){[587,494,392].forEach(function(f,i){setTimeout(function(){beep(f,.26,"triangle",.12)},i*160)})}};
 
 /* ================= data ================= */
 var POTIONS=[
@@ -703,7 +708,7 @@ var state={
 function roleSplit(n){return {1:[1,0],2:[1,1],3:[1,2],4:[2,2],5:[2,3]}[n]}
 
 /* ================= three setup ================= */
-var WORLD=46; // half size
+var WORLD=56; // half size（地圖放大，建築跟著變大）
 var renderer,scene,camera,sunLight,worldGroup=null,obstacles=[],crates=[],foods=[],decorAnims=[];
 var curPixelRatio=1;
 function maxPixelRatio(){return Math.min(window.devicePixelRatio||1,2)}
@@ -733,7 +738,7 @@ function initThree(){
  sunLight=new THREE.DirectionalLight(0xfff2d8,2.1);
  sunLight.position.set(38,52,24);sunLight.castShadow=true;
  var sh=(innerWidth<900||innerHeight<900)?1536:2048;sunLight.shadow.mapSize.set(sh,sh);sunLight.shadow.normalBias=.03;
- sunLight.shadow.camera.left=-58;sunLight.shadow.camera.right=58;sunLight.shadow.camera.top=58;sunLight.shadow.camera.bottom=-58;
+ sunLight.shadow.camera.left=-68;sunLight.shadow.camera.right=68;sunLight.shadow.camera.top=68;sunLight.shadow.camera.bottom=-68;
  sunLight.shadow.camera.far=160;sunLight.shadow.bias=-0.0004;
  scene.add(sunLight);
  var fill=new THREE.DirectionalLight(0xbfe0ff,.45);fill.position.set(-30,26,-34);scene.add(fill);
@@ -745,7 +750,10 @@ function box(w,h,d,color,x,y,z,parent,shadow){var m=new THREE.Mesh(new THREE.Box
 function cyl(rt,rb,h,color,x,y,z,parent,seg){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||18),typeof color==="number"?mat(color):color);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||worldGroup).add(m);return m}
 function sph(r,color,x,y,z,parent,sx,sy,sz){var m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),typeof color==="number"?mat(color):color);m.position.set(x||0,y||0,z||0);m.scale.set(sx||1,sy||1,sz||1);m.castShadow=true;m.receiveShadow=true;(parent||worldGroup).add(m);return m}
 function signTexture(text,bg,fg){var c=document.createElement("canvas");c.width=512;c.height=256;var g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,512,256);g.strokeStyle=fg;g.lineWidth=16;g.strokeRect(12,12,488,232);g.fillStyle=fg;g.font="900 104px 'PingFang TC','Microsoft JhengHei',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,136);var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(renderer)t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
-function addObstacle(x,z,hw,hd){obstacles.push({x:x,z:z,hw:hw,hd:hd})}
+function addObstacle(x,z,hw,hd,h,camOnly){obstacles.push({x:x,z:z,hw:hw,hd:hd,h:h||3,camOnly:!!camOnly})}
+var buildingRects=[];
+function insideBuildingRect(x,z,pad){pad=pad||0;for(var i=0;i<buildingRects.length;i++){var r=buildingRects[i];
+ if(Math.abs(x-r.x)<r.hw+pad&&Math.abs(z-r.z)<r.hd+pad)return true}return false}
 
 /* ================= world building ================= */
 var SHOP_SIGNS=[["珍珠奶茶","#e76f51","#fff"],["牛肉麵","#b23a2e","#ffe9a3"],["檳榔","#2a9d8f","#fff"],["藥局","#ffffff","#1d7a4f"],["早餐店","#f4b942","#5a3a00"],["雞排","#d1495b","#fff"],["五金行","#3d5a80","#fff"],["麵包坊","#f2cc8f","#6b4226"],["茶行","#386641","#f2e8cf"],["機車行","#27313d","#ffd166"],["豆花","#ffffff","#7a4a21"],["書局","#6d8ea0","#fff"]];
@@ -753,7 +761,7 @@ function buildWorld(mapId,seed){
  if(seed!=null)RNG=mulberry32(hashSeed(seed));
  if(worldGroup){scene.remove(worldGroup)}
  worldGroup=new THREE.Group();scene.add(worldGroup);
- obstacles=[];crates=[];foods=[];decorAnims=[];
+ obstacles=[];crates=[];foods=[];decorAnims=[];buildingRects=[];
  var M=MAPS.filter(function(m){return m.id===mapId})[0];
  scene.background=new THREE.Color(M.sky);
  scene.fog=new THREE.Fog(M.fog,70,170);
@@ -774,7 +782,7 @@ function buildWorld(mapId,seed){
  cyl(.32,.45,1.7,0xb8d8e4,0,1.2,0,worldGroup,14);
  var water=sph(.75,0x7fd4f2,0,2.25,0,worldGroup,1,.72,1);water.material=new THREE.MeshStandardMaterial({color:0x7fd4f2,roughness:.15,transparent:true,opacity:.85});
  decorAnims.push(function(t){water.scale.set(1+Math.sin(t*3)*.07,.72+Math.sin(t*4.2)*.09,1+Math.cos(t*3)*.07)});
- addObstacle(0,0,2.3,2.3);
+ addObstacle(0,0,2.3,2.3,2.8);
  // buildings in 4 quadrants: Taiwan street shops
  var palette=[0xf2e3c6,0xf6cfa5,0xe8b4a0,0xcfe0d4,0xf9e7b2,0xe6d3e8,0xc9dcec,0xf3d9c8];
  var signIdx=0;
@@ -783,39 +791,119 @@ function buildWorld(mapId,seed){
    for(var i=0;i<3;i++)for(var j=0;j<3;j++){
      if(i===0&&j===0)continue; // keep plaza corner open
      if(RNG()<.16)continue; /* 用種子亂數：線上所有人建出同一張地圖 */
-     var bx=qx*(14+i*13)+rand(-1,1),bz=qz*(14+j*13)+rand(-1,1);
+     if(mapId==="harbor"&&qx<0&&qz<0&&i===2&&j===2)continue; /* 燈塔角落不蓋房子 */
+     var bx=qx*(17+i*15)+rand(-1,1),bz=qz*(17+j*15)+rand(-1,1);
      blocks.push([bx,bz]);
    }
  }
  blocks.forEach(function(b,bi){
-   var w=rand(7.5,10),dep=rand(7.5,10),h=rand(5,11);
+   var w=rand(10,12.5),dep=rand(10,12.5);
    var col=mapId==="harbor"?pick([0xf6bd60,0xf7ede2,0x84a98c,0xf28482,0x7fb3d5,0xf2cc8f]):pick(palette);
-   var bld=box(w,h,dep,col,b[0],h/2,b[1]);
-   box(w+.7,.5,dep+.7,mapId==="night"?0x5a4a6a:0xb5654a,b[0],h+.25,b[1]); // roof slab
-   if(RNG()<.6)box(w*.4,1.1,dep*.4,0xd8cfc0,b[0]+rand(-1.5,1.5),h+.9,b[1]+rand(-1.5,1.5)); // rooftop box / water tank base
-   if(RNG()<.45)cyl(.8,.8,1.2,0xcfd8dc,b[0]+rand(-2,2),h+1.1,b[1]+rand(-2,2),worldGroup,12);
-   addObstacle(b[0],b[1],w/2+.25,dep/2+.25);
-   // windows on street-facing sides
+   var roofCol=mapId==="night"?0x5a4a6a:0xb5654a;
    var faceX=b[0]>0?-1:1,faceZ=b[1]>0?-1:1;
    var winMat=new THREE.MeshStandardMaterial({color:mapId==="night"?0xffd98a:0x9fd4e8,roughness:.25,emissive:mapId==="night"?0xcc8a2a:0x000000,emissiveIntensity:mapId==="night"?.85:0});
+   var sgn=SHOP_SIGNS[signIdx++%SHOP_SIGNS.length];
+   buildingRects.push({x:b[0],z:b[1],hw:w/2,hd:dep/2});
+   if(RNG()<.38){
+     /* 可進入的大店面：四面牆＋開著的門，裡面有櫃檯、蒸籠、桌椅，
+        屋頂只蓋後半邊，鏡頭看得進去、角色跑得進去躲。
+        每面牆都是獨立碰撞盒，門口留 2.9 寬的洞，不會穿牆。 */
+     var wallH=3.5,wt=.42;
+     var floor=box(w-.6,.14,dep-.6,0xe8d3ae,b[0],.07,b[1],worldGroup,false);floor.receiveShadow=true;
+     var doorW=2.9,doorX=b[0]+rand(-w/5,w/5);
+     var frontZ=b[1]+faceZ*(dep/2-wt/2),backZ=b[1]-faceZ*(dep/2-wt/2);
+     var leftEdge=b[0]-w/2,rightEdge=b[0]+w/2;
+     var seg1W=(doorX-doorW/2)-leftEdge,seg2W=rightEdge-(doorX+doorW/2);
+     if(seg1W>.2){box(seg1W,wallH,wt,col,leftEdge+seg1W/2,wallH/2,frontZ);
+       addObstacle(leftEdge+seg1W/2,frontZ,seg1W/2,wt/2,wallH)}
+     if(seg2W>.2){box(seg2W,wallH,wt,col,rightEdge-seg2W/2,wallH/2,frontZ);
+       addObstacle(rightEdge-seg2W/2,frontZ,seg2W/2,wt/2,wallH)}
+     box(w,wallH,wt,col,b[0],wallH/2,backZ);addObstacle(b[0],backZ,w/2,wt/2,wallH);
+     [-1,1].forEach(function(sd){
+       var sx=b[0]+sd*(w/2-wt/2);
+       box(wt,wallH,dep,col,sx,wallH/2,b[1]);addObstacle(sx,b[1],wt/2,dep/2,wallH);
+       var win=new THREE.Mesh(new THREE.BoxGeometry(.1,1.1,dep*.5),winMat);
+       win.position.set(b[0]+sd*(w/2+.03),2.25,b[1]);worldGroup.add(win);
+     });
+     /* 門兩邊的窗戶 */
+     [-1,1].forEach(function(sd){
+       var wx=doorX+sd*(doorW/2+1.5);
+       if(wx>leftEdge+1.1&&wx<rightEdge-1.1){
+         var win2=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.15,.1),winMat);
+         win2.position.set(wx,2.1,frontZ+faceZ*(wt/2+.04));worldGroup.add(win2);
+       }
+     });
+     /* 後半邊屋頂＋門口橫樑（屋頂只擋鏡頭，不擋角色走動） */
+     var roofD=dep*.48,roofZ=b[1]-faceZ*(dep/2-roofD/2);
+     box(w+.7,.42,roofD,roofCol,b[0],wallH+.21,roofZ);
+     addObstacle(b[0],roofZ,w/2,roofD/2,wallH+.45,true);
+     box(w+.7,.5,.62,roofCol,b[0],wallH+.08,frontZ);
+     var sign=new THREE.Mesh(new THREE.BoxGeometry(Math.min(w-1,6.4),1.25,.28),
+       new THREE.MeshStandardMaterial({map:signTexture(sgn[0],sgn[1],sgn[2]),roughness:.6}));
+     sign.position.set(doorX,wallH-.62,frontZ+faceZ*(wt/2+.32));
+     if(faceZ<0)sign.rotation.y=Math.PI;sign.castShadow=true;worldGroup.add(sign);
+     var awn=box(doorW+1.7,.14,1.7,pick([0xe76f51,0x2a9d8f,0xf4b942,0x3d5a80]),
+       doorX,2.72,frontZ+faceZ*1.02);
+     awn.rotation.x=faceZ*.28;
+     /* 開著的門板＋門口地墊：一眼看出可以進去 */
+     var door=box(1.35,2.55,.1,0x7a5230,doorX-doorW/2+.62,1.28,frontZ-faceZ*.78,worldGroup,false);
+     door.rotation.y=faceZ*.95;
+     box(doorW,.07,1.15,0xb23a2e,doorX,.04,frontZ+faceZ*1.05,worldGroup,false);
+     /* 櫃檯＋蒸籠包子 */
+     var counterZ=b[1]-faceZ*(dep/2-1.75);
+     box(w*.66,1.05,1.15,0xa9744f,b[0],.53,counterZ);
+     addObstacle(b[0],counterZ,w*.33,.58,1.1);
+     box(w*.7,.12,1.32,0x8a5f3c,b[0],1.12,counterZ);
+     for(var si2=-1;si2<=1;si2++){var stx=b[0]+si2*w*.2;
+       cyl(.52,.52,.34,0xd9b380,stx,1.36,counterZ,worldGroup,14);
+       cyl(.52,.52,.34,0xcfa96f,stx,1.7,counterZ,worldGroup,14);
+       sph(.3,0xfff8ee,stx,2,counterZ,worldGroup,1,.72,1);}
+     /* 後牆層架＋罐子 */
+     box(w*.7,.12,.5,0x8a5f3c,b[0],2.2,backZ+faceZ*.5);
+     for(var ji=0;ji<5;ji++)sph(.21,pick([0xe76f51,0x2a9d8f,0xf4b942,0xf2cc8f]),
+       b[0]-w*.28+ji*w*.14,2.48,backZ+faceZ*.5,worldGroup,1,1.15,1);
+     /* 桌椅 */
+     [-1,1].forEach(function(sd){
+       var tx=b[0]+sd*(w/2-1.85),tz=b[1]+faceZ*dep*.1;
+       cyl(.78,.78,.12,0xf2e3c6,tx,.8,tz,worldGroup,16);
+       cyl(.09,.11,.8,0x6b4a2f,tx,.4,tz,worldGroup,8);
+       addObstacle(tx,tz,.82,.82,.95);
+       cyl(.32,.32,.5,0xd1495b,tx+sd*1.15,.25,tz+.7,worldGroup,10);
+       cyl(.32,.32,.5,0x2a9d8f,tx-sd*.4,.25,tz+1.15,worldGroup,10);
+     });
+     /* 店裡吊燈 */
+     var lampGlow=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffb84d,emissiveIntensity:.9,roughness:.5});
+     for(var li=-1;li<=1;li++){
+       cyl(.03,.03,.55,0x6b4a2f,b[0]+li*w*.26,3.25,b[1]+faceZ*dep*.08,worldGroup,6);
+       var bulb=sph(.3,0xffd98a,b[0]+li*w*.26,2.88,b[1]+faceZ*dep*.08,worldGroup,1,1.15,1);
+       bulb.material=lampGlow;
+     }
+     return;
+   }
+   /* 實心大建築（進不去，整棟都是碰撞盒） */
+   var h=rand(7.5,14);
+   box(w,h,dep,col,b[0],h/2,b[1]);
+   box(w+.7,.5,dep+.7,roofCol,b[0],h+.25,b[1]); // roof slab
+   if(RNG()<.6)box(w*.4,1.1,dep*.4,0xd8cfc0,b[0]+rand(-1.5,1.5),h+.9,b[1]+rand(-1.5,1.5));
+   if(RNG()<.45)cyl(.8,.8,1.2,0xcfd8dc,b[0]+rand(-2,2),h+1.1,b[1]+rand(-2,2),worldGroup,12);
+   addObstacle(b[0],b[1],w/2+.25,dep/2+.25,h);
    for(var fy=2.7;fy<h-.7;fy+=2.2){
      var win=new THREE.Mesh(new THREE.BoxGeometry(w*.72,1.15,.1),winMat);
      win.position.set(b[0],fy,b[1]+faceZ*(dep/2+.06));worldGroup.add(win);
      var win2=new THREE.Mesh(new THREE.BoxGeometry(.1,1.15,dep*.72),winMat);
      win2.position.set(b[0]+faceX*(w/2+.06),fy,b[1]);worldGroup.add(win2);
    }
-   // shop sign + awning (arcade) on ground floor facing street
-   var s=SHOP_SIGNS[signIdx++%SHOP_SIGNS.length];
-   var sign=new THREE.Mesh(new THREE.BoxGeometry(Math.min(w-1,6.4),1.5,.28),new THREE.MeshStandardMaterial({map:signTexture(s[0],s[1],s[2]),roughness:.6}));
-   sign.position.set(b[0],3.4,b[1]+faceZ*(dep/2+.45));if(faceZ<0)sign.rotation.y=Math.PI;sign.castShadow=true;worldGroup.add(sign);
+   var sign=new THREE.Mesh(new THREE.BoxGeometry(Math.min(w-1,6.4),1.5,.28),
+     new THREE.MeshStandardMaterial({map:signTexture(sgn[0],sgn[1],sgn[2]),roughness:.6}));
+   sign.position.set(b[0],3.4,b[1]+faceZ*(dep/2+.45));
+   if(faceZ<0)sign.rotation.y=Math.PI;sign.castShadow=true;worldGroup.add(sign);
    var awn=box(w-.6,.16,1.9,pick([0xe76f51,0x2a9d8f,0xf4b942,0x3d5a80]),b[0],2.45,b[1]+faceZ*(dep/2+.95));
    awn.rotation.x=faceZ*.28;
-   // door
    box(1.5,2.3,.14,0x5a4632,b[0]+rand(-w/4,w/4),1.15,b[1]+faceZ*(dep/2+.07),worldGroup,false);
  });
  // temple gate / lighthouse / lantern arch per map at north end
  if(mapId==="street"){
-   [[-3.4],[3.4]].forEach(function(p){cyl(.55,.65,7.5,0xb23a2e,p[0],3.75,-WORLD+2,worldGroup,12);addObstacle(p[0],-WORLD+2,.8,.8)});
+   [[-3.4],[3.4]].forEach(function(p){cyl(.55,.65,7.5,0xb23a2e,p[0],3.75,-WORLD+2,worldGroup,12);addObstacle(p[0],-WORLD+2,.8,.8,7.5)});
    box(10,1.1,1.6,0x8c3b2e,0,7.6,-WORLD+2);
    var roof=box(11.5,.55,2.6,0xd1495b,0,8.45,-WORLD+2);roof.rotation.z=0;
    box(4.6,1.3,.3,new THREE.MeshStandardMaterial({map:signTexture("廟口","#7a2a1e","#ffd166"),roughness:.6}),0,6.4,-WORLD+2.9);
@@ -823,7 +911,7 @@ function buildWorld(mapId,seed){
    var lh=new THREE.Group();lh.position.set(-WORLD+5,0,-WORLD+5);worldGroup.add(lh);
    cyl(1.7,2.3,10,0xf7f3df,0,5,0,lh,18);cyl(1.95,2.05,2.2,0xe76f51,0,3.4,0,lh,18);cyl(1.8,1.88,2.2,0xe76f51,0,7.6,0,lh,18);
    cyl(1.25,1.25,1.6,0xffd98a,0,10.8,0,lh,14);cyl(.2,1.55,1.3,0x27313d,0,12.2,0,lh,14);
-   addObstacle(-WORLD+5,-WORLD+5,2.6,2.6);
+   addObstacle(-WORLD+5,-WORLD+5,2.6,2.6,12.5);
    // sea strip
    var sea=new THREE.Mesh(new THREE.BoxGeometry(200,.1,42),new THREE.MeshStandardMaterial({color:0x3d9bc4,roughness:.2,transparent:true,opacity:.92}));
    sea.position.set(0,.02,-WORLD-24);worldGroup.add(sea);
@@ -841,17 +929,19 @@ function buildWorld(mapId,seed){
  // trees, lamps, scooters, stalls, crates, bins
  var treeSpots=[[-9,-9],[9,-9],[-9,9],[9,9],[-20,7],[20,-7],[-7,24],[7,-24],[-33,-7],[33,7],[-24,-33],[24,33],[13,33],[-13,-33]];
  treeSpots.forEach(function(p){
+   if(insideBuildingRect(p[0],p[1],1))return;
    cyl(.22,.3,1.9,0x7a5230,p[0],.95,p[1],worldGroup,10);
    sph(1.45,mapId==="harbor"?0x5e9a6a:0x4e9a51,p[0],3,p[1],worldGroup,1,.92,1);
    sph(1,0x66b364,p[0]+.8,2.4,p[1]+.4,worldGroup);
    sph(.9,0x3f8a47,p[0]-.8,2.5,p[1]-.3,worldGroup);
-   addObstacle(p[0],p[1],.55,.55);
+   addObstacle(p[0],p[1],.55,.55,4.4);
  });
  var lampMat=new THREE.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc95e,emissiveIntensity:mapId==="night"?1.4:.35,roughness:.4});
  [[-7,-16],[7,16],[-16,7],[16,-7],[-7,32],[7,-32],[-32,-7],[32,7]].forEach(function(p){
+   if(insideBuildingRect(p[0],p[1],.6))return;
    cyl(.09,.12,4.4,0x3d4a56,p[0],2.2,p[1],worldGroup,8);
    var bulb=sph(.34,0xffe6a8,p[0],4.55,p[1],worldGroup);bulb.material=lampMat;
-   addObstacle(p[0],p[1],.35,.35);
+   addObstacle(p[0],p[1],.35,.35,4.8);
  });
  // scooters parked along streets
  for(var si=0;si<10;si++){
@@ -863,21 +953,23 @@ function buildWorld(mapId,seed){
    box(.5,.34,.62,0x27313d,0,.98,-.5,sc); // seat
    var shield=box(.55,.95,.16,bodyCol,0,.95,.62,sc);shield.rotation.x=-.3;
    [[.68],[-.72]].forEach(function(wz){var wheel=cyl(.3,.3,.18,0x22282e,0,.3,wz[0],sc,14);wheel.rotation.z=Math.PI/2});
-   addObstacle(sc.position.x,sc.position.z,.65,.95);
+   addObstacle(sc.position.x,sc.position.z,.65,.95,1.4);
  }
  // market stalls (night) / crates stacks elsewhere
  var stallSpots=[[-11,18],[11,-18],[-18,-11],[18,11],[-11,-30],[11,30]];
  stallSpots.forEach(function(p,idx){
+   if(insideBuildingRect(p[0],p[1],2))return;
    var st=new THREE.Group();st.position.set(p[0],0,p[1]);st.rotation.y=rand(0,Math.PI*2);worldGroup.add(st);
    box(3,.95,1.7,0xa9744f,0,.55,0,st);
    [[-1.4,-.7],[1.4,-.7],[-1.4,.7],[1.4,.7]].forEach(function(c){cyl(.06,.06,2.5,0x6b4a2f,c[0],1.25,c[1],st,8)});
    var canopy=box(3.5,.14,2.3,idx%2?0xe76f51:0x2a9d8f,0,2.6,0,st);canopy.rotation.z=.07;
    for(var fi=0;fi<5;fi++)sph(.24,pick([0xff9f6e,0xffd166,0x7bd88f,0xe63946]),-1.1+fi*.55,1.18,rand(-.4,.4),st);
-   addObstacle(p[0],p[1],1.8,1.15);
+   addObstacle(p[0],p[1],1.8,1.15,2.9);
  });
  // pushable crates + bins (noise makers)
  var crateSpots=[[-6,13],[14,6],[-15,-6],[6,-15],[26,13],[-26,-13],[13,-26],[-13,26],[34,-14],[-34,14]];
  crateSpots.forEach(function(p,i){
+   if(insideBuildingRect(p[0],p[1],1.2))return;
    var isBin=i%3===2;
    var g=new THREE.Group();g.position.set(p[0],0,p[1]);worldGroup.add(g);
    if(isBin){cyl(.55,.45,1.15,0x5e8c61,0,.58,0,g,14);cyl(.6,.6,.14,0x46684a,0,1.2,0,g,14)}
@@ -902,7 +994,7 @@ function buildWorld(mapId,seed){
 }
 function collide(pos,r){
  pos.x=clamp(pos.x,-WORLD,WORLD);pos.z=clamp(pos.z,-WORLD,WORLD);
- for(var i=0;i<obstacles.length;i++){var o=obstacles[i];
+ for(var i=0;i<obstacles.length;i++){var o=obstacles[i];if(o.camOnly)continue;
    var dx=pos.x-o.x,dz=pos.z-o.z;
    if(Math.abs(dx)<o.hw+r&&Math.abs(dz)<o.hd+r){
      var px=o.hw+r-Math.abs(dx),pz=o.hd+r-Math.abs(dz);
@@ -915,16 +1007,57 @@ function freeSpot(minFromCenter){
    var p={x:rand(-WORLD+3,WORLD-3),z:rand(-WORLD+3,WORLD-3)};
    if(minFromCenter&&Math.hypot(p.x,p.z)<minFromCenter)continue;
    var ok=true;
-   for(var i=0;i<obstacles.length;i++){var o=obstacles[i];if(Math.abs(p.x-o.x)<o.hw+1.2&&Math.abs(p.z-o.z)<o.hd+1.2){ok=false;break}}
+   for(var i=0;i<obstacles.length;i++){var o=obstacles[i];if(o.camOnly)continue;if(Math.abs(p.x-o.x)<o.hw+1.2&&Math.abs(p.z-o.z)<o.hd+1.2){ok=false;break}}
    if(ok)return p;
  }
  return {x:rand(-8,8),z:rand(10,16)};
 }
 
-/* ================= characters (Q版 cat / rabbit) ================= */
-var CAT_COLORS=[0xf2a65a,0x9aa5b1,0x4a4a52,0xf5f0e6,0xd9c7a7,0x8a6a52,0xf2c14e,0xb8b0a4];
-var RAB_COLORS=[0xf7f3ec,0xd9d3c8,0xb8a89a,0x8f8578,0xf2d8d8,0xc9b8a8,0xe8e0d0,0xa89a8c];
+/* ================= characters (Q版貓咪 / 長腳的包子) ================= */
+/* NPC 貓只有 4 種顏色、每種都有好幾隻重複，包子偽裝成其中一色才混得進去 */
+var NPC_CAT_COLORS=[0xf2a65a,0x9aa5b1,0x4a4a52,0xf5f0e6];
+var CAT_COLORS=NPC_CAT_COLORS;
+var BUN_COLORS=[0xfff6e8,0xf7ead2,0xf3dfc2];
+/* 長腳的包子：圓滾滾的包子身體＋頭頂褶子，配一雙細細長長的腿和鞋子 */
+function makeBun(color){
+ var g=new THREE.Group();
+ var shoeCol=[0xe76f51,0x2a9d8f,0xf4b942,0x3d5a80][(color>>6)%4];
+ function makeLongLeg(side){
+   var pivot=new THREE.Group();pivot.position.set(side*.23,1.02,0);g.add(pivot);
+   cyl(.105,.13,.88,0xf7d7b5,0,-.44,0,pivot,10);       /* 細長的腿 */
+   cyl(.135,.135,.2,0xffffff,0,-.79,0,pivot,10);        /* 白襪子 */
+   sph(.2,shoeCol,0,-.94,.1,pivot,1,.55,1.55);          /* 鞋子 */
+   box(.34,.09,.62,0xffffff,0,-1,.1,pivot,false);       /* 鞋底 */
+   return pivot;
+ }
+ var legL=makeLongLeg(-1),legR=makeLongLeg(1);
+ sph(.56,color,0,1.52,0,g,1,.94,.94);                    /* 包子身體 */
+ sph(.4,0xfffdf6,0,1.36,.3,g,.85,.8,.62);                /* 肚子 */
+ var headG=new THREE.Group();headG.position.set(0,1.66,0);g.add(headG);
+ [-1,1].forEach(function(sd){
+   sph(.07,0x23232a,sd*.19,.08,.47,headG,1,1.25,.6);    /* 眼睛 */
+   sph(.026,0xffffff,sd*.165,.14,.52,headG);
+   sph(.09,0xf6b8c1,sd*.34,-.12,.4,headG,1,.7,.45);     /* 腮紅 */
+ });
+ sph(.05,0xe77a8a,0,-.04,.53,headG,1.2,.8,.6);          /* 小鼻子 */
+ sph(.055,0xb5654a,0,-.17,.5,headG,1,.85,.5);           /* 小嘴巴 */
+ for(var i=0;i<7;i++){var ang=i/7*Math.PI*2;            /* 頭頂包子褶子 */
+   sph(.135,color,Math.cos(ang)*.23,.47,Math.sin(ang)*.23,headG,1,.78,1)}
+ sph(.16,color,0,.56,0,headG,1,.8,1);                   /* 褶子中心 */
+ function makeBunArm(side){
+   var pivot=new THREE.Group();pivot.position.set(side*.53,1.62,.03);g.add(pivot);
+   cyl(.1,.12,.42,color,0,-.2,0,pivot,10);
+   sph(.14,color,0,-.44,0,pivot,1,.9,1.1);
+   pivot.rotation.z=side*.5;
+   return pivot;
+ }
+ var armL=makeBunArm(-1),armR=makeBunArm(1);
+ g.traverse(function(o){if(o.isMesh)o.castShadow=true});
+ return {group:g,head:headG,armL:armL,armR:armR,legL:legL,legR:legR,tail:null,species:"bun",
+   armBaseL:{x:-.53,y:1.62,z:.03},armBaseR:{x:.53,y:1.62,z:.03}};
+}
 function makeAnimal(species,color,isSeeker){
+ if(species==="bun")return makeBun(color);
  var g=new THREE.Group();
  var bodyMat=mat(color,.85),bellyMat=mat(0xfff8ee,.9),darkMat=mat(0x2b2b30,.6);
  var body=sph(.52,color,0,.72,0,g,1,1.05,.92);
@@ -938,8 +1071,8 @@ function makeAnimal(species,color,isSeeker){
    sph(.028,0xffffff,s*.155,.14,.455,headG);
    sph(.09,0xf6b8c1,s*.33,-.13,.34,headG,1,.7,.45); // cheek
  });
- sph(.055,species==="cat"?0xe77a8a:0xf28ba8,0,-.06,.52,headG,1.25,.8,.7); // nose
- if(species==="cat"){
+ sph(.055,0xe77a8a,0,-.06,.52,headG,1.25,.8,.7); // nose
+ {
    [-1,1].forEach(function(s){
      var ear=new THREE.Mesh(new THREE.ConeGeometry(.19,.42,4),bodyMat);
      ear.position.set(s*.27,.44,-.02);ear.rotation.z=-s*.22;ear.rotation.y=Math.PI/4;ear.castShadow=true;headG.add(ear);
@@ -950,15 +1083,6 @@ function makeAnimal(species,color,isSeeker){
      // stripes on head for some
    });
    if(((color>>4)%10)<6){for(var st2=-1;st2<=1;st2++){var stripe=box(.07,.16,.05,0x000000,st2*.16,.4,.3,headG,false);stripe.material=new THREE.MeshStandardMaterial({color:color,roughness:.9});stripe.material.color.multiplyScalar(.62);stripe.rotation.x=-.5}}
- }else{
-   [-1,1].forEach(function(s){
-     var earG=new THREE.Group();earG.position.set(s*.2,.36,-.04);earG.rotation.z=-s*.14;headG.add(earG);
-     var ear=cyl(.11,.15,.85,color,0,.42,0,earG,12);ear.scale.z=.55;
-     sph(.11,color,0,.85,0,earG,1,1,.55);
-     var inner=cyl(.06,.085,.62,0xf6b8c1,0,.4,.055,earG,10);inner.scale.z=.4;
-     earG.userData.side=s;earG.name="ear";
-   });
-   box(.14,.16,.05,0xffffff,0,-.26,.47,headG,false); // buck teeth
  }
  // arms (pivot at shoulder) — right arm does the grabbing reach
  function makeArm(side){
@@ -977,14 +1101,9 @@ function makeAnimal(species,color,isSeeker){
    return pivot;
  }
  var legL=makeLeg(-1),legR=makeLeg(1);
- var tail;
- if(species==="cat"){
-   tail=new THREE.Group();tail.position.set(0,.78,-.44);g.add(tail);
-   var t1=cyl(.09,.11,.62,color,0,.22,-.14,tail,10);t1.rotation.x=.75;
-   sph(.12,color,0,.5,-.36,tail);
- }else{
-   tail=sph(.2,0xffffff,0,.72,-.48,g);
- }
+ var tail=new THREE.Group();tail.position.set(0,.78,-.44);g.add(tail);
+ var t1=cyl(.09,.11,.62,color,0,.22,-.14,tail,10);t1.rotation.x=.75;
+ sph(.12,color,0,.5,-.36,tail);
  if(isSeeker){
    // police cap + scarf so seekers read instantly
    var cap=cyl(.47,.5,.2,0x2b4c8c,0,.36,0,headG,20);cap.scale.z=.96;
@@ -994,7 +1113,8 @@ function makeAnimal(species,color,isSeeker){
    scarf.position.set(0,1.14,0);scarf.rotation.x=Math.PI/2.15;scarf.castShadow=true;g.add(scarf);
  }
  g.traverse(function(o){if(o.isMesh)o.castShadow=true});
- return {group:g,head:headG,armL:armL,armR:armR,legL:legL,legR:legR,tail:tail,species:species};
+ return {group:g,head:headG,armL:armL,armR:armR,legL:legL,legR:legR,tail:tail,species:species,
+   armBaseL:{x:-.5,y:1.02,z:.05},armBaseR:{x:.5,y:1.02,z:.05}};
 }
 function bubbleSprite(){
  var c=document.createElement("canvas");c.width=384;c.height=128;
@@ -1013,13 +1133,15 @@ function bubbleSprite(){
 
 var actors=[],player=null,noiseMarks=[];
 function spawnActor(opts){
- var color=opts.color!=null?opts.color:(opts.species==="cat"?pick(CAT_COLORS):pick(RAB_COLORS));
+ var color=opts.color!=null?opts.color:(opts.species==="cat"?pick(NPC_CAT_COLORS):pick(BUN_COLORS));
  var rig=makeAnimal(opts.species,color,opts.role==="seeker");
  var spot=opts.spot||freeSpot(6);
- rig.group.position.set(spot.x,0,spot.z);
- worldGroup.add(rig.group);
- var bubble=bubbleSprite();rig.group.add(bubble.sprite);
- var a={rig:rig,bubble:bubble,x:spot.x,z:spot.z,heading:opts.heading!=null?opts.heading:rand(0,Math.PI*2),speed:0,
+ /* holder 是角色本體位置，裡面的 rig 可以在包子/偽裝假貓之間整組換掉 */
+ var holder=new THREE.Group();holder.position.set(spot.x,0,spot.z);
+ holder.add(rig.group);worldGroup.add(holder);
+ var bubble=bubbleSprite();bubble.sprite.position.y=opts.species==="bun"?2.9:2.6;holder.add(bubble.sprite);
+ var a={rig:rig,holder:holder,color:color,disguise:0,disguiseColor:null,_disgPredAt:0,
+   bunRig:opts.species==="bun"?rig:null,bubble:bubble,x:spot.x,z:spot.z,heading:opts.heading!=null?opts.heading:rand(0,Math.PI*2),speed:0,
    role:opts.role,species:opts.species,kind:opts.kind, // player|sim|remote|robot|npc
    netId:opts.netId||null,entryId:opts.entryId||null,netTx:spot.x,netTz:spot.z,netTh:0,_netGrab:false,
    netVx:0,netVz:0,netAt:0,_snapSeq:null,netPos:null,
@@ -1032,22 +1154,85 @@ function spawnActor(opts){
    think:rand(0,.3),target:null,coins:0,stuck:0,lastX:spot.x,lastZ:spot.z};
  actors.push(a);return a;
 }
+/* ================= 包子偽裝成假貓咪（15 秒） =================
+   包子靠近 NPC 貓 → 出現偽裝按鍵 → 按下去變成跟那隻 NPC 一模一樣
+   （同顏色、同花紋、沒有追捕者貓的帽子圍巾），15 秒到自動變回包子。 */
+var DISGUISE_TIME=15,DISGUISE_RADIUS=3.6;
+function nearestNpcCat(a,maxD){
+ var best=null,bd=maxD;
+ actors.forEach(function(o){
+   if(o.kind!=="npc"||o.caught)return;
+   var d=dist2d(a,o);if(d<=bd){bd=d;best=o}
+ });
+ return best;
+}
+function setActorDisguise(a,color,secs){
+ if(!a||a.role!=="hider"||a.kind==="npc"||a.caught)return false;
+ if(a.rig.species==="cat"&&a.disguiseColor===color){
+   a.disguise=secs||DISGUISE_TIME;return true}
+ a.holder.remove(a.rig.group);
+ a.rig=makeAnimal("cat",color,false);
+ a.holder.add(a.rig.group);
+ a.disguise=secs||DISGUISE_TIME;a.disguiseColor=color;
+ return true;
+}
+function clearActorDisguise(a,announce){
+ if(!a)return;
+ if(a.disguise<=0&&a.rig.species!=="cat")return;
+ a.disguise=0;a.disguiseColor=null;
+ if(a.bunRig&&a.rig!==a.bunRig){
+   a.holder.remove(a.rig.group);a.rig=a.bunRig;a.holder.add(a.rig.group)}
+ if(announce&&a===player)toast(t("disguiseOff"));
+}
+function tryDisguise(a,radius){
+ if(!a||a.role!=="hider"||a.kind==="npc"||a.caught||a.disguise>0)return false;
+ var npc=nearestNpcCat(a,radius||DISGUISE_RADIUS);if(!npc)return false;
+ setActorDisguise(a,npc.color,DISGUISE_TIME);
+ if(a===player){SFX.disguise();toast(t("disguiseOn"))}
+ if(typeof isHost==="function"&&isHost())netSendSnapshot(true);
+ return true;
+}
+function playerDisguise(){
+ if(!state.playing||state.over||state.paused||!player||player.caught)return;
+ audio();
+ if(player.role!=="hider"||player.disguise>0)return;
+ var npc=nearestNpcCat(player,DISGUISE_RADIUS);
+ if(!npc){toast(t("disguiseFail"));SFX.wrong();return}
+ if(typeof isGuest==="function"&&isGuest()){
+   /* 線上客人：本地立刻變身（手感），房主驗證後用快照校正顏色與時間 */
+   setActorDisguise(player,npc.color,DISGUISE_TIME);
+   player._disgPredAt=Date.now();
+   SFX.disguise();toast(t("disguiseOn"));
+   netSendHost({t:"disguise"});
+ }else tryDisguise(player);
+ updateDisguiseBtn();
+}
+function updateDisguiseBtn(){
+ var b=$("btnDisguise");if(!b)return;
+ var show=state.playing&&!state.over&&player&&player.role==="hider"&&!player.caught&&player.disguise<=0;
+ var npc=show?nearestNpcCat(player,DISGUISE_RADIUS):null;
+ if(!npc){b.classList.add("hidden");return}
+ b.classList.remove("hidden");
+ var hex="#"+("000000"+npc.color.toString(16)).slice(-6);
+ var html='<span class="disg-dot" style="background:'+hex+'"></span>'+t("disguiseBtn");
+ if(b._html!==html){b._html=html;b.innerHTML=html}
+}
 function actorSpeed(a){
  var base=a.role==="seeker"?6.4:6.0;
- if(a.kind==="npc"||a.confuse>0)base=3.1; /* 混淆中用 NPC 速度，完全混進 NPC 群 */
+ if(a.kind==="npc"||a.confuse>0||a.disguise>0)base=3.1; /* 混淆/偽裝中用 NPC 貓速度，完全混進貓群 */
  if(a.speedBoost>0)base*=1.55;
  return base;
 }
 function hitsObstacle(x,z,r){
  if(Math.abs(x)>WORLD||Math.abs(z)>WORLD)return true;
- for(var i=0;i<obstacles.length;i++){var o=obstacles[i];
+ for(var i=0;i<obstacles.length;i++){var o=obstacles[i];if(o.camOnly)continue;
    if(Math.abs(x-o.x)<o.hw+r&&Math.abs(z-o.z)<o.hd+r)return true}
  return false;
 }
 function moveActor(a,dx,dz,dt,speedMul){
  var len=Math.hypot(dx,dz);if(len<.001){a.speed=0;return}
  dx/=len;dz/=len;
- var sp=actorSpeed(a)*(speedMul||1);
+ var sp=actorSpeed(a)*Math.min(speedMul||1,a.disguise>0?.9:99); /* 偽裝中連衝刺都壓到 NPC 貓速度 */
  /* 分軸碰撞：先走 x 再走 z，被牆擋住的那軸停下、另一軸沿牆滑行。
     舊的推出式碰撞在貼牆/牆角會把角色往反方向彈，看起來像左右扭動蛇行。 */
  var pos={x:a.x,z:a.z};
@@ -1084,7 +1269,7 @@ function makeNoise(x,z,by){
  if(typeof isHost==="function"&&isHost())netBroadcast({t:"ev",ev:"noise",x:Math.round(x*10)/10,z:Math.round(z*10)/10});
 }
 function animateActor(a,t,dt){
- var g=a.rig.group;
+ var g=a.holder;
  /* 抓人冷卻在這裡統一倒數（每個角色都跑）：之前只有模擬追捕者會倒數，
     玩家抓第一次後冷卻永遠卡住，後面按抓沒伸手也抓不了人 */
  if(a.grabCd>0)a.grabCd-=dt;
@@ -1101,20 +1286,21 @@ function animateActor(a,t,dt){
    var p=clamp(1-a.grabAnim,0,1);
    var k=p<.32?p/.32:(p<.62?1:1-(p-.62)/.38);
    k=k*k*(3-2*k);
+   var bR=a.rig.armBaseR,bL=a.rig.armBaseL;
    a.rig.armR.rotation.x=-1.72*k;
-   a.rig.armR.position.set(.5-.2*k,1.02+.12*k,.05+1.05*k);
+   a.rig.armR.position.set(bR.x-.2*k,bR.y+.12*k,bR.z+1.05*k);
    a.rig.armR.scale.set(1+.3*k,1+1.15*k,1+.3*k);
    a.rig.armL.rotation.x=-1.35*k;
-   a.rig.armL.position.set(-.5+.2*k,1.02+.08*k,.05+.8*k);
+   a.rig.armL.position.set(bL.x+.2*k,bL.y+.08*k,bL.z+.8*k);
    a.rig.armL.scale.set(1+.2*k,1+.85*k,1+.2*k);
  }else{
-   a.rig.armR.rotation.x=sw*.85;a.rig.armR.position.set(.5,1.02,.05);a.rig.armR.scale.set(1,1,1);
-   a.rig.armL.rotation.x=-sw*.85;a.rig.armL.position.set(-.5,1.02,.05);a.rig.armL.scale.set(1,1,1);
+   a.rig.armR.rotation.x=sw*.85;a.rig.armR.position.set(a.rig.armBaseR.x,a.rig.armBaseR.y,a.rig.armBaseR.z);a.rig.armR.scale.set(1,1,1);
+   a.rig.armL.rotation.x=-sw*.85;a.rig.armL.position.set(a.rig.armBaseL.x,a.rig.armBaseL.y,a.rig.armBaseL.z);a.rig.armL.scale.set(1,1,1);
  }
- g.position.y=moving?Math.abs(Math.sin(a.walkPhase))*.13:Math.sin(t*2.2+a.walkPhase)*.025;
+ a.rig.group.position.y=moving?Math.abs(Math.sin(a.walkPhase))*.13:Math.sin(t*2.2+a.walkPhase)*.025;
  a.rig.head.rotation.z=moving?Math.sin(a.walkPhase)*.06:Math.sin(t*1.3+a.walkPhase)*.05;
- if(a.rig.species==="cat"&&a.rig.tail.rotation!==undefined)a.rig.tail.rotation.y=Math.sin(t*2.6+a.walkPhase)*.4;
- if(a.eatT>0){a.rig.head.rotation.x=.65;g.position.y=-.08}else a.rig.head.rotation.x=0;
+ if(a.rig.species==="cat"&&a.rig.tail)a.rig.tail.rotation.y=Math.sin(t*2.6+a.walkPhase)*.4;
+ if(a.eatT>0){a.rig.head.rotation.x=.65;a.rig.group.position.y=-.08}else a.rig.head.rotation.x=0;
  // invisible：對手追捕者完全看不到（連影子/對話框都不露），自己與隊友看半透明
  var hideFromMe=a.invisible>0&&player&&player.role==="seeker"&&a!==player;
  g.visible=!hideFromMe;
@@ -1125,15 +1311,16 @@ function animateActor(a,t,dt){
 var GHOSTCACHE=new WeakMap();
 function ghostMat(m){if(!GHOSTCACHE.has(m)){var c=m.clone();c.transparent=true;c.opacity=.13;c.depthWrite=false;GHOSTCACHE.set(m,c)}return GHOSTCACHE.get(m)}
 /* food */
-function spawnFoods(species,spots){
+function spawnFoods(spots){
  foods=[];
- var isCat=species==="cat";
  for(var i=0;i<9;i++){
    var p=spots&&spots[i]?spots[i]:freeSpot(4),g=new THREE.Group();g.position.set(p.x,0,p.z);worldGroup.add(g);
-   if(isCat){cyl(.34,.34,.3,0xd1495b,0,.15,0,g,16);cyl(.3,.3,.06,0xf2c14e,0,.32,0,g,16);
-     var lbl=cyl(.345,.345,.16,0xfff3d6,0,.15,0,g,16);lbl.castShadow=false;}
-   else{cyl(.42,.34,.26,0x2a9d8f,0,.13,0,g,16);sph(.3,0x8a6a42,0,.3,0,g,1,.55,1);
-     for(var b=0;b<5;b++)sph(.09,0x6e9a4e,rand(-.2,.2),.42,rand(-.2,.2),g);}
+   cyl(.46,.42,.3,0xd9b380,0,.15,0,g,16);              /* 蒸籠 */
+   cyl(.48,.48,.1,0xcfa96f,0,.34,0,g,16);
+   [[-.18,.1],[.18,.1],[0,-.18]].forEach(function(bp){
+     sph(.2,0xfff8ee,bp[0],.48,bp[1],g,1,.78,1);       /* 小包子 */
+     sph(.07,0xf7ead2,bp[0],.62,bp[1],g,1,.8,1);
+   });
    foods.push({group:g,x:p.x,z:p.z,active:true,respawn:0});
  }
 }
@@ -1144,7 +1331,7 @@ function nearestSeeker(a){var best=null,bd=1e9;actors.forEach(function(o){if(o.r
 function wanderTarget(a){var p=freeSpot(0);a.tx=p.x;a.tz=p.z;a.wait=0}
 function fleeBlocked(px,pz){ /* 逃跑探測點是否撞牆/撞障礙 */
  if(Math.abs(px)>WORLD-2.2||Math.abs(pz)>WORLD-2.2)return true;
- for(var i=0;i<obstacles.length;i++){var o=obstacles[i];
+ for(var i=0;i<obstacles.length;i++){var o=obstacles[i];if(o.camOnly)continue;
    if(Math.abs(px-o.x)<o.hw+1&&Math.abs(pz-o.z)<o.hd+1)return true}
  return false;
 }
@@ -1157,7 +1344,7 @@ function aiThink(a,dt){
      if(f.active&&Math.hypot(a.x-f.x,a.z-f.z)<.95){
        a.eatT=1.1;f.active=false;f.respawn=rand(9,16);f.group.visible=false;
        a.speedBoost=Math.max(a.speedBoost,2.2);if(state.playing)SFX.eat();
-       if(a===player){toast(t("toastEatSpeed")); }
+       if(a===player){toast(t("toastEatBun")); }
        else if(a.kind==="remote"&&typeof isHost==="function"&&isHost())netSendTo(a.entryId,{t:"ev",ev:"eat",species:a.species});
        break;
      }
@@ -1169,11 +1356,15 @@ function aiThink(a,dt){
    if(!a.target||a.target.caught||a.think<=0){
      a.think=rand(.5,1.1);
      var cands=actors.filter(function(o){return o.role==="hider"&&!o.caught&&o.invisible<=0});
-     // prefer real hiders slightly when close (they behave differently), else nearest
      cands.sort(function(p,q){return dist2d(a,p)-dist2d(a,q)});
-     var near=cands.slice(0,3);
-     a.target=near.length?pick(near):null;
-     if(a.target&&dist2d(a,a.target)>26&&Math.random()<.55)a.target=null; // sometimes just patrol
+     /* 看得到的真包子（沒偽裝）優先追；偽裝假貓跟 NPC 貓一樣只能猜 */
+     var visible=cands.filter(function(o){return o.kind!=="npc"&&o.disguise<=0});
+     if(visible.length&&dist2d(a,visible[0])<15)a.target=visible[0];
+     else{
+       var near=cands.slice(0,3);
+       a.target=near.length?pick(near):null;
+       if(a.target&&dist2d(a,a.target)>26&&Math.random()<.55)a.target=null; // sometimes just patrol
+     }
    }
    if(a.target){
      var d=dist2d(a,a.target);
@@ -1187,9 +1378,11 @@ function aiThink(a,dt){
  }
  // hider-side AI (robot / sim hider / npc decoy)
  var ns=nearestSeeker(a);
+ /* AI 操控的包子（機器人/混淆中）：貓咪靠近時，貼近 NPC 貓就自動偽裝 15 秒 */
+ if(state.playing&&a.kind!=="npc"&&a.disguise<=0&&!a.caught&&ns.d<24)tryDisguise(a);
  var fleeDist=a.kind==="npc"?0:(a.kind==="robot"?12.5:13);
  /* 遲滯：進逃跑 <12.5、退出 >17，避免距離在邊界來回時反覆切換模式、目標亂跳甩頭 */
- if(a.kind!=="npc"&&ns.actor&&a.confuse<=0){
+ if(a.kind!=="npc"&&ns.actor&&a.confuse<=0&&a.disguise<=0){ /* 偽裝中不逃跑，像 NPC 貓一樣遊走 */
    if(!a.fleeing&&ns.d<fleeDist)a.fleeing=true;
    else if(a.fleeing&&ns.d>fleeDist+4.5)a.fleeing=false;
  }else a.fleeing=false;
@@ -1293,9 +1486,14 @@ function aiThink(a,dt){
  }
  var dd=Math.hypot(a.x-a.tx,a.z-a.tz);
  if(dd<1.3){a.wait=rand(.4,a.kind==="npc"?2.6:1.4);if(Math.random()<.8)wanderTarget(a);a.speed=0;return}
- moveActor(a,a.tx-a.x,a.tz-a.z,dt,a.kind==="npc"?.9:.78);
- // robot/sim hiders taunt seekers now and then
- if(a.kind!=="npc"){
+ var preX=a.x,preZ=a.z;
+ moveActor(a,a.tx-a.x,a.tz-a.z,dt,(a.kind==="npc"||a.disguise>0)?.9:.78);
+ /* 卡在牆邊/店門口進不去就換目的地，不要貼牆原地扭 */
+ if(Math.hypot(a.x-preX,a.z-preZ)<actorSpeed(a)*dt*.25){a.stuck+=dt;
+   if(a.stuck>1.2){a.stuck=0;wanderTarget(a);a.wait=rand(.1,.4)}}
+ else a.stuck=0;
+ // robot/sim hiders taunt seekers now and then（偽裝中不嘲諷，免得露餡）
+ if(a.kind!=="npc"&&a.disguise<=0){
    a.tauntCd-=dt;
    if(a.tauntCd<=0){a.tauntCd=rand(11,22);
      if(ns.actor&&ns.d<30){var tidx=randi(0,tauntsHider().length-1),line=tauntsHider()[tidx];if(state.playing)SFX.taunt(); /* 嘲諷只有聲音，頭上不出現對話框，不暴露位置 */
@@ -1342,7 +1540,7 @@ function tryGrab(a){
  if(best&&best.invisible<=0){ /* 隱形中的目標不自動轉向，免得朝向洩露位置 */
    a.heading=Math.atan2(best.x-a.x,best.z-a.z);
    a.grabFaceT=.5;
-   a.rig.group.rotation.y=a.heading;
+   a.holder.rotation.y=a.heading;
  }
  if(typeof isHost==="function"&&isHost()&&a.netId)netBroadcast({t:"ev",ev:"grabAnim",netId:a.netId},a.entryId);
  if(a.grabCd>0)return;
@@ -1368,8 +1566,9 @@ function tryGrab(a){
  if(best.confuse>0){netBubble(best,"bubbleConfuse");grabFeedback(a,"confuse",best);return}
  // caught a real hider
  best.caught=true;SFX.caught();
+ clearActorDisguise(best,false); /* 被抓就現出包子原形 */
  netBubble(best,"bubbleCaught");
- best.rig.group.rotation.z=.0;
+ best.holder.rotation.z=0;
  var cage=makeCage(best);
  feed(t("feedCaught",{a:a.name,b:best.name}));
  if(typeof isHost==="function"&&isHost())netBroadcast({t:"ev",ev:"caught",aId:a.entryId,bId:best.entryId});
@@ -1470,9 +1669,9 @@ function renderPotionBar(){
 var buffCache="";
 function renderBuffs(){
  if(!player)return;
- var list=[["hotspot",t("hotspotShort"),player.hotspot],["speed",t("speedShort"),player.speedBoost],["invisible",t("invisibleShort"),player.invisible],["confuse",t("confuseShort"),player.confuse],["invincible",t("invincibleShort"),player.invincible]];
+ var list=[["disguise",t("disguiseBuff"),player.disguise],["hotspot",t("hotspotShort"),player.hotspot],["speed",t("speedShort"),player.speedBoost],["invisible",t("invisibleShort"),player.invisible],["confuse",t("confuseShort"),player.confuse],["invincible",t("invincibleShort"),player.invincible]];
  var html=list.filter(function(x){return x[2]>0}).map(function(x){
-   return '<div class="buff">'+x[1]+" "+Math.ceil(x[2])+"s</div>"}).join("");
+   return '<div class="buff"'+(x[0]==="disguise"?' style="background:rgba(124,92,191,.95)"':"")+'>'+x[1]+" "+Math.ceil(x[2])+"s</div>"}).join("");
  if(html!==buffCache){buffCache=html;$("buffs").innerHTML=html}
 }
 
@@ -1494,14 +1693,14 @@ function nameForEntryId(id){
  return "?";
 }
 function buildRoster(){
- /* 單機名單：你（追捕者）＋機器人躲藏者補滿 5 */
+ /* 單機名單：你＋一位 AI 對手（你當貓他當包子、你當包子他當貓，每回合交換）
+    ＋3 隻機器人包子，總共 1 貓 4 包子 */
  roster=[];orderHumans=[];
  var idx=shuffledNameIdx(),ni=0;
  var me={id:"me",nameIdx:idx[ni++],kind:"player",coins:0};roster.push(me);orderHumans.push(me);
- for(var i=1;i<state.players;i++){var sm={id:"sim"+i,nameIdx:idx[ni++],kind:"sim",coins:0};roster.push(sm);orderHumans.push(sm)}
- var robots=5-state.players;
- for(var r=0;r<robots;r++)roster.push({id:"bot"+r,nameIdx:idx[ni++],kind:"robot",coins:0});
- if(!(state.players===1||state.myRole==="seeker"))orderHumans.push(orderHumans.shift());
+ var sim={id:"sim1",nameIdx:idx[ni++],kind:"sim",coins:0};roster.push(sim);orderHumans.push(sim);
+ for(var r=0;r<3;r++)roster.push({id:"bot"+r,nameIdx:idx[ni++],kind:"robot",coins:0});
+ if(state.myRole!=="seeker")orderHumans.push(orderHumans.shift());
 }
 function seekerSetForRound(round){
  var n=Math.max(1,orderHumans.length);
@@ -1518,32 +1717,31 @@ function makeRoundSetup(){
  var seed=(typeof isOnline==="function"&&isOnline())?NET.room+"-"+NET.matchId+"-"+state.round+"-"+state.mapId:null;
  buildWorld(state.mapId,seed);
  state.players=clamp(orderHumans.length,1,5);
- var seekerSpecies=state.round%2===1?state.seekerSpecies:(state.seekerSpecies==="cat"?"rabbit":"cat");
- var hiderSpecies=seekerSpecies==="cat"?"rabbit":"cat";
+ var seekerSpecies="cat",hiderSpecies="bun"; /* 貓咪永遠找包子，每回合換的是誰當貓 */
  var seekers=seekerSetForRound(state.round);
  var actorData=roster.map(function(entry){
    var isSeeker=entry.kind!=="robot"&&!!seekers[entry.id];
    var species=isSeeker?seekerSpecies:hiderSpecies;
    var spot=isSeeker?{x:rand(-4,4),z:rand(9,13)}:freeSpot(17);
    return{entryId:entry.id,role:isSeeker?"seeker":"hider",species:species,
-     color:species==="cat"?pick(CAT_COLORS):pick(RAB_COLORS),
+     color:species==="cat"?pick(NPC_CAT_COLORS):pick(BUN_COLORS),
      x:Math.round(spot.x*100)/100,z:Math.round(spot.z*100)/100,heading:rand(0,Math.PI*2)};
  });
  var npcData=[];
- for(var i=0;i<10;i++){var sp=freeSpot(6);
-   npcData.push({species:hiderSpecies,color:hiderSpecies==="cat"?pick(CAT_COLORS):pick(RAB_COLORS),
+ for(var i=0;i<18;i++){var sp=freeSpot(6);
+   npcData.push({species:"cat",color:NPC_CAT_COLORS[i%NPC_CAT_COLORS.length],
      x:Math.round(sp.x*100)/100,z:Math.round(sp.z*100)/100,heading:rand(0,Math.PI*2)})}
  var foodData=[];
  for(var f=0;f<9;f++){var fp=freeSpot(4);foodData.push({x:Math.round(fp.x*100)/100,z:Math.round(fp.z*100)/100})}
  return{seed:seed,mapId:state.mapId,round:state.round,rounds:state.rounds,
-   roundMinutes:state.roundMinutes,seekerSpecies:state.seekerSpecies,players:state.players,
+   roundMinutes:state.roundMinutes,seekerSpecies:"cat",players:state.players,
    humanIds:orderHumans.map(function(e){return e.id}),
    entries:roster.map(function(e){return{id:e.id,nameIdx:e.nameIdx,kind:e.kind,coins:e.coins}}),
    actors:actorData,npcs:npcData,foods:foodData};
 }
 function applyRoundSetup(setup,worldReady){
  state.mapId=setup.mapId;state.round=setup.round;state.rounds=setup.rounds;
- state.roundMinutes=setup.roundMinutes;state.seekerSpecies=setup.seekerSpecies;
+ state.roundMinutes=setup.roundMinutes;state.seekerSpecies="cat";
  state.players=setup.players;
  if(!worldReady)buildWorld(setup.mapId,setup.seed);
  actors=[];noiseMarks=[];state.over=false;state.paused=false;state.caughtAsHider=false;
@@ -1570,7 +1768,7 @@ function applyRoundSetup(setup,worldReady){
      color:Number(nd.color)||0xf7f3ec,heading:Number(nd.heading)||0,netId:"npc"+i});
    hiderSpecies=nd.species;
  });
- spawnFoods(hiderSpecies||"rabbit",setup.foods);
+ spawnFoods(setup.foods);
  if(!player){state.playing=false;return} /* 開局資料裡沒有自己（不該發生）就不要硬進遊戲 */
  if(typeof NET!=="undefined"){NET.actorByNetId={};actors.forEach(function(a){if(a.netId)NET.actorByNetId[a.netId]=a});
    NET.currentSetup=setup;NET.lastSnapSeq=0;NET.resultRound=0}
@@ -1581,7 +1779,7 @@ function applyRoundSetup(setup,worldReady){
  // HUD
  $("hud").classList.remove("hidden");
  $("hudRound").textContent=t("roundHud",{a:state.round,b:state.rounds});
- $("roleChip").textContent=t(player.role==="seeker"?"roleSeekerChip":"roleHiderChip",{sp:t(player.species==="cat"?"cat":"rabbit")});
+ $("roleChip").textContent=t(player.role==="seeker"?"roleSeekerChip":"roleHiderChip");
  $("roleChip").style.background=player.role==="seeker"?"#ffd166":"#b8e6c9";
  $("credWrap").style.display=player.role==="seeker"?"block":"none";
  $("btnGrab").textContent=t(player.role==="seeker"?"grab":"push");
@@ -1593,6 +1791,7 @@ function applyRoundSetup(setup,worldReady){
  POTIONS.forEach(function(p){state.freePotions[p.id]=state.mode==="single"?1:0});
  renderPotionBar();
  state.playing=true;
+ updateDisguiseBtn();
  if(typeof isOnline==="function"&&isOnline())NET.started=true;
  var seekNames=actors.filter(function(a){return a.role==="seeker"}).map(function(a){return a.name}).join("、");
  toast(t("roundStart",{n:state.round,names:seekNames}));
@@ -1611,7 +1810,8 @@ function startRound(){
 function showResult(seekerWin,reward){
  state.playing=false;
  POTIONS.forEach(function(p){state.freePotions[p.id]=0}); /* 免費藥水回合結束失效，買的背包保留 */
- $("hud").classList.add("hidden");if(resetTouchControls)resetTouchControls();else cancelTauntWheel();
+ $("hud").classList.add("hidden");updateDisguiseBtn();
+ if(resetTouchControls)resetTouchControls();else cancelTauntWheel();
  var iWon=(player.role==="seeker")===seekerWin;
  var final=state.round>=state.rounds;
  $("resultTitle").textContent=t(seekerWin?"resultSeekerWin":"resultHiderWin");
@@ -1665,7 +1865,7 @@ function drawMap(canvas,big,dtMap){
  rect(0,0,WORLD+4,WORLD+4,"#bfe3c8");                  /* 世界範圍 */
  rect(0,0,WORLD+4,5.5,"#8d949e");rect(0,0,5.5,WORLD+4,"#8d949e"); /* 十字路 */
  var plaza=P(0,0);g.fillStyle="#e8dcc0";g.beginPath();g.arc(plaza.x,plaza.y,8.5*sc,0,7);g.fill();
- obstacles.forEach(function(o){if(o.hw>2)rect(o.x,o.z,o.hw,o.hd,"#a8b0ba")});
+ obstacles.forEach(function(o){if(!o.camOnly&&Math.max(o.hw,o.hd)>1.7)rect(o.x,o.z,o.hw,o.hd,"#a8b0ba")});
  foods.forEach(function(f){if(f.active)dot(f.x,f.z,big?5:3.5,"#e76f51",false)});
  if(player.role==="seeker")noiseMarks.forEach(function(n){
    var q=P(n.x,n.z),m=14;q={x:clamp(q.x,m,S-m),y:clamp(q.y,m,S-m)};
@@ -1721,6 +1921,7 @@ addEventListener("keydown",function(e){
  if(e.key>="1"&&e.key<="5")usePotion(POTIONS[+e.key-1].id);
  if(e.key===" "){e.preventDefault();playerAction()}
  if(e.key.toLowerCase()==="f")playerAction();
+ if(e.key.toLowerCase()==="e"&&!e.repeat)playerDisguise();
  if(e.key.toLowerCase()==="t"&&!e.repeat){
    var sc=(lastMouseClient.x||lastMouseClient.y)?lastMouseClient:{x:innerWidth/2,y:innerHeight/2};
    if(openTauntWheel(clientToLocal(sc.x,sc.y),{x:sc.x,y:sc.y},"key-t","key"))updateTauntWheel(sc.x,sc.y);
@@ -1915,6 +2116,17 @@ function setupInput(){
  btnTaunt.addEventListener("pointerup",tauntBtnEnd);
  btnTaunt.addEventListener("pointercancel",tauntBtnEnd);
  btnTaunt.addEventListener("lostpointercapture",tauntBtnEnd);
+ /* 偽裝鍵：包子靠近 NPC 貓才出現，按下立刻偽裝，移動中另一指按也有效 */
+ var btnDisguise=$("btnDisguise");
+ btnDisguise.addEventListener("pointerdown",function(e){
+   e.preventDefault();audio();capture(btnDisguise,e.pointerId);
+   btnDisguise.classList.add("pressed");btnDisguise._ptrAt=Date.now();
+   playerDisguise();
+ });
+ ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
+   btnDisguise.addEventListener(ev,function(){btnDisguise.classList.remove("pressed")})});
+ btnDisguise.onclick=function(){
+   if(Date.now()-(btnDisguise._ptrAt||0)<700)return;playerDisguise()};
  /* 小地圖：pointerdown 開關，移動中也能點 */
  $("minimapWrap").addEventListener("pointerdown",function(e){
    e.preventDefault();if(state.playing)$("bigMapWrap").classList.remove("hidden")});
@@ -1925,6 +2137,7 @@ function setupInput(){
    joyId=null;joyVec.x=0;joyVec.y=0;knob.style.transform="translate(-50%,-50%)";
    camPointerId=null;grabPointers={};
    btnGrab.classList.remove("pressed");btnTaunt.classList.remove("pressed");
+   $("btnDisguise").classList.remove("pressed");
    cancelTauntWheel();
  };
 }
@@ -1954,7 +2167,7 @@ function playerMove(dt){
      if(f.active&&Math.hypot(player.x-f.x,player.z-f.z)<.95){
        f.active=false;f.respawn=rand(9,16);f.group.visible=false;
        player.eatT=.7;player.speedBoost=Math.max(player.speedBoost,2.2);SFX.eat();
-       toast(t(player.species==="cat"?"toastEatCan":"toastEatFeed"));
+       toast(t("toastEatBun"));
      }
    });
  }
@@ -2048,7 +2261,7 @@ function quitGame(){
  if(typeof NET!=="undefined"&&NET.role)leaveNet(true);
  state.playing=false;state.paused=false;state.over=false;
  POTIONS.forEach(function(p){state.freePotions[p.id]=0});
- $("hud").classList.add("hidden");
+ $("hud").classList.add("hidden");updateDisguiseBtn();
  $("bigMapWrap").classList.add("hidden");
  if(resetTouchControls)resetTouchControls();else cancelTauntWheel();
  var mq=$("btnMathQuit");if(mq){mq.textContent=t("quitGame");mq.classList.remove("confirm")}
@@ -2094,12 +2307,11 @@ function renderSetup(){
  $("btnStartGame").textContent=t(state.mode==="online"?"createRoom":"enterGame");
  $("roomRow").classList.toggle("hidden",state.mode!=="online");
  $("playersGroup").classList.toggle("hidden",state.mode!=="online");
- $("roleGroup").classList.toggle("hidden",state.mode!=="online");
- if(state.mode==="single"){state.players=1;state.myRole="seeker"}
+ $("roleGroup").classList.remove("hidden");
+ if(state.mode==="single")state.players=1;
  optGroup($("optPlayers"),[2,3,4,5].map(function(n){var s=roleSplit(n);return{value:n,label:t("playersOpt",{n:n}),desc:t("splitDesc",{a:s[0],b:s[1]})+(n<5?t("splitBots",{n:5-n}):"")}}),state.players,function(v){state.players=v});
  optGroup($("optMaps"),MAPS.map(function(m){return{value:m.id,label:t("map_"+m.id),desc:t("map_"+m.id+"Desc"),cls:"map-card"}}),state.mapId,function(v){state.mapId=v;buildBackdrop()});
  optGroup($("optRounds"),[1,3,5].map(function(n){return{value:n,label:t("roundsOpt",{n:n})}}),state.rounds,function(v){state.rounds=v});
- optGroup($("optSpecies"),[{value:"cat",label:t("catSeeker"),desc:t("catSeekerDesc")},{value:"rabbit",label:t("rabSeeker"),desc:t("rabSeekerDesc")}],state.seekerSpecies,function(v){state.seekerSpecies=v});
  optGroup($("optRole"),[{value:"seeker",label:t("roleSeekerFirst")},{value:"hider",label:t("roleHiderFirst")}],state.myRole,function(v){state.myRole=v});
  optGroup($("optTime"),[{value:10,label:t("min10"),desc:t("min10Desc")},{value:3,label:t("min3"),desc:t("min3Desc")}],state.roundMinutes,function(v){state.roundMinutes=v});
 }
@@ -2116,7 +2328,7 @@ function renderSetup(){
    房主以 15 次/秒廣播快照；客人看其他角色用速度外推＋平滑校正，
    公開伺服器快照遲到/擠在一起到也不會停住再瞬移（跳針）。
    斷線自動重連：客人用同一個 clientId 重新加入，房主把他接回原位（遊戲中也一樣）。
-   頻道：dtm1/<房號>/h 客人→房主、/all 房主廣播、/g/<id> 房主→指定客人。
+   頻道：dtm2/<房號>/h（躲貓包新版頻道，舊版躲兔貓進不來混版） 客人→房主、/all 房主廣播、/g/<id> 房主→指定客人。
    訊息外包 {f:寄件者id, x:排除的id, m:內容}。 */
 var NET={role:null,intent:null,clients:[],guestClient:null,room:"",
  myClientId:"c"+Math.random().toString(36).slice(2,10),
@@ -2131,7 +2343,7 @@ function isOnline(){return state.mode==="online"&&!!NET.role}
 function isHost(){return NET.role==="host"}
 function isGuest(){return NET.role==="guest"}
 var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
-function netBase(){return "dtm1/"+NET.room}
+function netBase(){return "dtm2/"+NET.room}
 function num(v){var n=Number(v);return isFinite(n)?n:0}
 function r2(v){return Math.round(v*100)/100}
 function r1(v){return Math.round(v*10)/10}
@@ -2161,7 +2373,7 @@ function serializeEntries(){
  return NET.entries.map(function(e){return{id:e.id,nameIdx:e.nameIdx,kind:e.kind,connected:!!e.connected}});
 }
 function hostSettings(){
- return{mapId:state.mapId,rounds:state.rounds,seekerSpecies:state.seekerSpecies,
+ return{mapId:state.mapId,rounds:state.rounds,seekerSpecies:"cat",
    roundMinutes:state.roundMinutes,playersCap:state.players,myRole:state.myRole};
 }
 function connectedHumans(){return NET.entries.filter(function(e){return e.connected}).length}
@@ -2443,7 +2655,7 @@ function guestOnMsg(client,payload){
  var msg=env.m;
  if(msg.t==="here"){
    if(!NET.hostFound){NET.hostFound=true;NET.guestClient=client;
-     netPub(client,netBase()+"/h",{t:"hello",ver:2})}
+     netPub(client,netBase()+"/h",{t:"hello",ver:3})}
    return;
  }
  if(msg.t==="welcome"&&NET.guestClient&&client!==NET.guestClient)return;
@@ -2486,7 +2698,7 @@ function netJoin(round){
    if(seq!==NET.attemptSeq){clearInterval(NET.helloTimer);return}
    if(NET.role==="guest"){clearInterval(NET.helloTimer);return}
    if(NET.hostFound&&NET.guestClient){
-     hellos++;netPub(NET.guestClient,netBase()+"/h",{t:"hello",ver:2});
+     hellos++;netPub(NET.guestClient,netBase()+"/h",{t:"hello",ver:3});
      if(hellos>10){clearInterval(NET.helloTimer);netJoinRetry(round+1,seq)}
      return;
    }
@@ -2565,6 +2777,13 @@ function handleHostMsg(entry,msg){
    SFX.taunt();feed(t("feedTaunt",{name:a3.name,line:tauntsSeeker()[idx]}));
    actors.forEach(function(x){if(x.kind!=="npc"&&x.role==="hider")x.fleeT=1});
    netBroadcast({t:"ev",ev:"taunt",role:"seeker",idx:idx,aId:entry.id},entry.id);
+ }else if(msg.t==="disguise"){
+   var a6=actorForEntry(entry.id);
+   if(a6&&state.playing&&!state.over&&a6.role==="hider"&&!a6.caught){
+     /* 房主驗證：真的靠近 NPC 貓才准偽裝（半徑放寬一點容忍網路延遲），
+        顏色以房主看到的最近 NPC 為準，快照同步給所有人 */
+     if(!tryDisguise(a6,4.6))netSendTo(entry.id,{t:"ev",ev:"disguiseFail"});
+   }
  }else if(msg.t==="potion"){
    var a4=actorForEntry(entry.id);
    if(a4&&state.playing&&!state.over)applyPotionBuff(a4,msg.id);
@@ -2598,7 +2817,7 @@ function handleGuestMsg(msg){
    if(msg.nameOrder){NET.nameOrder=msg.nameOrder;NET.nameCounter=msg.nameCounter||0}
    NET.lobbyState="guest";
    if(msg.settings){state.mapId=msg.settings.mapId;state.rounds=msg.settings.rounds;
-     state.seekerSpecies=msg.settings.seekerSpecies;state.roundMinutes=msg.settings.roundMinutes}
+     state.seekerSpecies="cat";state.roundMinutes=msg.settings.roundMinutes}
    renderLobby();
    if(reconnecting)toast(t("connBack"));
    if(msg.setup&&!(state.playing&&NET.currentSetup&&msg.setup.seed===NET.currentSetup.seed&&msg.setup.round===NET.currentSetup.round)){ /* 遊戲中重連：套用目前這一局，再等快照校正位置 */
@@ -2675,7 +2894,9 @@ function applyNetEvent(msg){
    else if(msg.kind==="caught")toast(t("toastYouGot",{name:nameForEntryId(msg.bId)}));
  }
  else if(msg.ev==="pushFb"){toast(t(msg.ok?"toastPushCrate":"toastNoPush"))}
- else if(msg.ev==="eat"){SFX.eat();toast(t(msg.species==="cat"?"toastEatCan":"toastEatFeed"))}
+ else if(msg.ev==="disguiseFail"){if(player)clearActorDisguise(player,false);
+   toast(t("disguiseFail"));updateDisguiseBtn()}
+ else if(msg.ev==="eat"){SFX.eat();toast(t("toastEatBun"))}
  else if(msg.ev==="youCaught"){toast(t("toastYouCaught"));state.caughtAsHider=true}
  else if(msg.ev==="math"){if(player){player.cred=msg.cred;updateCred()}if(state.playing&&!state.over)openMath()}
 }
@@ -2684,7 +2905,8 @@ function netSendSnapshot(force){
  var msg={t:"snap",seq:++NET.seq,sdt:1/15,timer:r1(game.timer),over:state.over?1:0,
   actors:actors.map(function(a){return[a.netId,r2(a.x),r2(a.z),r2(a.heading),r2(a.speed),
     a.caught?1:0,a.cred,r1(a.speedBoost),r1(a.invisible),r1(a.confuse),r1(a.invincible),
-    r1(a.hotspot),a.grabAnim>0?1:0,a.eatT>0?1:0]})};
+    r1(a.hotspot),a.grabAnim>0?1:0,a.eatT>0?1:0,
+    r1(a.disguise),a.disguiseColor||0]})};
  /* 箱子/食物沒變就不重送，封包變小、公開伺服器排隊更短；每 2 秒或強制時全送一次校正 */
  var cr=crates.map(function(c){return[r2(c.x),r2(c.z)]});
  var fo=foods.map(function(f){return[r2(f.x),r2(f.z),f.active?1:0]});
@@ -2725,10 +2947,18 @@ function applySnapshot(msg){
  (msg.actors||[]).forEach(function(d){
    var a=NET.actorByNetId[d[0]];if(!a)return;
    var wasCaught=a.caught;
-   d=[d[0],num(d[1]),num(d[2]),num(d[3]),num(d[4]),d[5],num(d[6]),num(d[7]),num(d[8]),num(d[9]),num(d[10]),num(d[11]),d[12],d[13]];
+   d=[d[0],num(d[1]),num(d[2]),num(d[3]),num(d[4]),d[5],num(d[6]),num(d[7]),num(d[8]),num(d[9]),num(d[10]),num(d[11]),d[12],d[13],num(d[14]),num(d[15])];
    a.caught=!!d[5];a.cred=d[6];
    a.speedBoost=d[7];a.invisible=d[8];a.confuse=d[9];a.invincible=d[10];a.hotspot=d[11];
    if(d[13])a.eatT=Math.max(a.eatT,.3);
+   /* 偽裝同步：房主說變假貓就變（顏色照房主的），說變回包子就變回來；
+      自己剛按偽裝的預測先保留 1.5 秒等房主確認，不要被舊快照打回原形 */
+   if(d[14]>0){
+     if(a.rig.species!=="cat"||a.disguiseColor!==d[15])setActorDisguise(a,d[15],d[14]);
+     else a.disguise=d[14];
+   }else if(a.disguise>0&&!(a===player&&Date.now()-(a._disgPredAt||0)<1500)){
+     clearActorDisguise(a,a===player);
+   }
    if(d[12]&&!a._netGrab)a.grabAnim=1;
    a._netGrab=!!d[12];
    /* 用相鄰快照的位置差估速度（以房主序號差×間隔算時間，快照擠在一起到也不會估爆） */
@@ -2868,10 +3098,46 @@ function buildBackdrop(){
  if(!scene||!renderer)return;
  buildWorld(state.mapId);
  actors=[];noiseMarks=[];player=null;
- var seekerSpecies=state.seekerSpecies,hiderSpecies=seekerSpecies==="cat"?"rabbit":"cat";
- spawnActor({species:seekerSpecies,role:"seeker",kind:"sim",name:t("seeker"),spot:{x:0,z:6}});
- for(var i=0;i<8;i++)spawnActor({species:hiderSpecies,role:"hider",kind:i<2?"robot":"npc"});
- spawnFoods(hiderSpecies);
+ spawnActor({species:"cat",role:"seeker",kind:"sim",name:t("seeker"),spot:{x:0,z:6}});
+ for(var i=0;i<10;i++)spawnActor({species:i<3?"bun":"cat",role:"hider",
+   kind:i<3?"robot":"npc",color:i<3?undefined:NPC_CAT_COLORS[i%NPC_CAT_COLORS.length]});
+ spawnFoods();
+}
+/* ================= 鏡頭防穿牆 =================
+   鏡頭想去的位置若會穿過建築物/牆（高度以下），就沿著玩家→鏡頭這條線
+   停在牆前：躲進店裡時鏡頭跟著進店，不會穿到牆外看穿模。 */
+function cameraDesired(){
+ return new THREE.Vector3(
+  player.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,
+  1.6+Math.sin(camPitch)*camDist,
+  player.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);
+}
+function clampCameraPos(pos){
+ if(!player)return pos;
+ var ox=player.x,oy=1.6,oz=player.z;
+ var dx=pos.x-ox,dy=pos.y-oy,dz=pos.z-oz;
+ var dist=Math.hypot(dx,dy,dz);if(dist<.001)return pos;
+ var bestT=1;
+ for(var i=0;i<obstacles.length;i++){var o=obstacles[i],oh=o.h||3;
+   if(oy>=oh)continue; /* 玩家頭已經比這障礙高，鏡頭只會更高 */
+   var hw=o.hw+.38,hd=o.hd+.38,tmin=0,tmax=1,ok=true;
+   if(Math.abs(dx)<1e-6){if(Math.abs(ox-o.x)>=hw)ok=false}
+   else{var tx1=(o.x-hw-ox)/dx,tx2=(o.x+hw-ox)/dx;
+     tmin=Math.max(tmin,Math.min(tx1,tx2));tmax=Math.min(tmax,Math.max(tx1,tx2))}
+   if(ok){
+     if(Math.abs(dz)<1e-6){if(Math.abs(oz-o.z)>=hd)ok=false}
+     else{var tz1=(o.z-hd-oz)/dz,tz2=(o.z+hd-oz)/dz;
+       tmin=Math.max(tmin,Math.min(tz1,tz2));tmax=Math.min(tmax,Math.max(tz1,tz2))}
+   }
+   if(!ok||tmax<tmin||tmin>=bestT||tmin<=0)continue; /* tmin<=0：起點已在盒內，不夾 */
+   if(oy+dy*tmin>=oh)continue; /* 從屋頂上方越過，不夾 */
+   bestT=tmin;
+ }
+ if(bestT<1){
+   var t=Math.max(bestT-.025,Math.min(1,2.1/dist));
+   pos.set(ox+dx*t,oy+dy*t,oz+dz*t);
+ }
+ return pos;
 }
 /* ================= main loop ================= */
 var lastT=performance.now(),menuAngle=0,fpsAcc=0,fpsFrames=0,fpsCooldown=0,mapAcc=0,hudTimerCache="";
@@ -2923,6 +3189,8 @@ function loop(now){
     else{player.speed=0;NET.input.dx=0;NET.input.dz=0}
     actors.forEach(function(a){
       ["speedBoost","invisible","confuse","invincible","hotspot"].forEach(function(k){if(a[k]>0)a[k]-=dt});
+      if(a.disguise>0){a.disguise-=dt;
+        if(a.disguise<=0)clearActorDisguise(a,true)} /* 15 秒到變回包子 */
       if(a.eatT>0)a.eatT-=dt;
       if(a===player&&isGuest()&&a.confuse>0&&!a.caught)netSmoothActor(a,dt); /* 混淆中由房主 AI 操控，平滑跟快照 */
       if(a!==player&&!a.caught){
@@ -2963,27 +3231,25 @@ function loop(now){
     });
     if(playerRing&&player){playerRing.position.x=player.x;playerRing.position.z=player.z;
       var s=1+Math.sin(t*4)*.07;playerRing.scale.set(s,s,1)}
-    renderBuffs();
+    renderBuffs();updateDisguiseBtn();
     mapAcc+=dt; /* 小地圖 20 次/秒就夠順，不用每幀重畫整張 canvas 搶幀率 */
     if(mapAcc>=1/20){var mapDt=mapAcc;mapAcc=0;
       drawMap($("minimap"),false,mapDt);
       if(!$("bigMapWrap").classList.contains("hidden"))drawMap($("bigMap"),true,mapDt)}
-    // third-person camera
-    var cx=player.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist;
-    var cz=player.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist;
-    var cy=1.6+Math.sin(camPitch)*camDist;
-    camera.position.lerp(new THREE.Vector3(cx,cy,cz),Math.min(1,dt*9));
+    // third-person camera（防穿牆：目標點與平滑路徑都夾在牆前）
+    camera.position.lerp(clampCameraPos(cameraDesired()),Math.min(1,dt*9));
+    clampCameraPos(camera.position);
     camera.lookAt(player.x,1.5,player.z);
   }else if(state.playing&&state.paused&&player){
     /* 單機做數學題：整個世界凍結（躲藏者不趁機跑掉），鏡頭停在玩家身上 */
-    camera.position.lerp(new THREE.Vector3(player.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,
-      1.6+Math.sin(camPitch)*camDist,player.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist),Math.min(1,dt*9));
+    camera.position.lerp(clampCameraPos(cameraDesired()),Math.min(1,dt*9));
+    clampCameraPos(camera.position);
     camera.lookAt(player.x,1.5,player.z);
   }else{
     // menu backdrop: animals wander, camera orbits plaza
     actors.forEach(function(a){if(a.kind!=="player")aiThink(a,dt)});
     menuAngle+=dt*.07;
-    camera.position.set(Math.sin(menuAngle)*21,9.5,Math.cos(menuAngle)*21);
+    camera.position.set(Math.sin(menuAngle)*15,10.5,Math.cos(menuAngle)*15);
     camera.lookAt(0,1.2,0);
   }
   actors.forEach(function(a){animateActor(a,t,dt)});
@@ -3108,7 +3374,10 @@ init();
 window.__DTM__={state:state,NET:NET,actors:function(){return actors},player:function(){return player},
  roster:function(){return roster},game:game,tryGrab:tryGrab,endRound:endRound,openMath:openMath,
  buyPotion:buyPotion,usePotion:usePotion,sayTaunt:sayTaunt,quitGame:quitGame,
- playerAction:playerAction,showScreen:showScreen};
+ playerAction:playerAction,showScreen:showScreen,
+ tryDisguise:tryDisguise,playerDisguise:playerDisguise,nearestNpcCat:nearestNpcCat,
+ obstacles:function(){return obstacles},buildingRects:function(){return buildingRects},
+ applySnapshot:applySnapshot,handleHostMsg:handleHostMsg};
 </script>
 </body>
 </html>
