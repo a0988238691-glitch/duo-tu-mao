@@ -332,6 +332,29 @@ input[type=text],input[type=number]{font-family:inherit;font-size:20px;font-weig
   <button class="btn ghost skip" id="btnSkip" data-i18n="skip">跳過 ≫</button>
   <div class="langbar" id="langBar"><button data-lang="cn">简体中文</button><button data-lang="tw" class="sel">繁體中文</button><button data-lang="en">English</button></div>
 </section>
+<script>
+/* 介紹畫面一出現就能按「開始玩／跳過」：不等後面的 3D 引擎與整支遊戲程式
+   載入完才綁點擊（手機網路慢時，畫面看得到但按鈕還沒綁＝按了沒反應）。
+   這支小程式只做單純的畫面切換；主程式載入後，各按鈕原本的處理
+   （音效、模式、渲染設定等）照常執行，這裡再切一次到同一畫面不影響流程。
+   主程式的防連點攔截在 capture 階段 stopPropagation，這裡不會繞過它。 */
+(function(){
+ var NAV={btnIntroGo:"scr-menu",btnSkip:"scr-menu",btnToMode:"scr-mode",
+  btnModeBack:"scr-menu",btnToIntro:"scr-intro",btnToShop:"scr-shop",
+  btnSingle:"scr-setup",btnCreateRoom:"scr-setup",btnJoinRoom:"scr-join",
+  btnJoinBack:"scr-mode",btnSetupBack:"scr-mode"};
+ document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("button"):null;
+  if(!b)return;
+  var dest=NAV[b.id];
+  if(b.id==="btnShopBack")dest=(window.state&&state.playing)?"scr-result":"scr-menu";
+  if(!dest||!document.getElementById(dest))return;
+  if(typeof window.showScreen==="function"){try{showScreen(dest);return}catch(err){}}
+  var screens=document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++)screens[i].classList.toggle("hidden",screens[i].id!==dest);
+ });
+})();
+</script>
 
 <!-- MENU -->
 <section class="screen hidden" id="scr-menu">
@@ -3267,9 +3290,11 @@ function showLoading(msg,retry){
  b.classList.remove("hidden");
 }
 function hideLoading(){var b=$("loadingBox");if(b)b.classList.add("hidden")}
-function ensureThree(){
+function ensureThree(quiet){
  if(threeReady)return true;
- if(typeof THREE==="undefined"){showLoading("3D 引擎載入失敗，請檢查網路後重新載入。",true);return false}
+ /* quiet＝只是建選單背景：失敗就安靜跳過，絕不跳全屏載入框擋住介紹／選單按鈕；
+    真正開始遊戲時才顯示載入失敗與重試。 */
+ if(typeof THREE==="undefined"){if(!quiet)showLoading("3D 引擎載入失敗，請檢查網路後重新載入。",true);return false}
  try{
   initThree();
   if(!inputReady){setupInput();inputReady=true}
@@ -3277,9 +3302,14 @@ function ensureThree(){
   return true;
  }catch(err){
   threeReady=false;
-  showLoading("3D 畫面啟動失敗，點下面按鈕再試一次。",true);
+  if(!quiet)showLoading("3D 畫面啟動失敗，點下面按鈕再試一次。",true);
   return false;
  }
+}
+var backdropScheduled=false;
+function scheduleBackdrop(){
+ if(backdropScheduled)return;backdropScheduled=true;
+ setTimeout(function(){if(ensureThree(true)){try{buildBackdrop()}catch(e){backdropScheduled=false}}else backdropScheduled=false},60);
 }
 function startMatchSafe(){
  pendingStart=true;
@@ -3315,8 +3345,8 @@ function init(){
  refreshCoins();
  document.querySelectorAll("#langBar button").forEach(function(b){b.onclick=function(){audio();SFX.click();applyLang(b.getAttribute("data-lang"))}});
  applyLang("tw");
- $("btnSkip").onclick=function(){audio();SFX.click();showScreen("scr-menu")};
- $("btnIntroGo").onclick=function(){audio();tryLandscape();SFX.click();showScreen("scr-menu")};
+ $("btnSkip").onclick=function(){audio();SFX.click();showScreen("scr-menu");scheduleBackdrop()};
+ $("btnIntroGo").onclick=function(){audio();tryLandscape();SFX.click();showScreen("scr-menu");scheduleBackdrop()};
  $("btnToIntro").onclick=function(){SFX.click();showScreen("scr-intro")};
  $("btnToMode").onclick=function(){SFX.click();showScreen("scr-mode")};
  $("btnToShop").onclick=function(){SFX.click();renderShop();showScreen("scr-shop")};
@@ -3367,8 +3397,10 @@ function init(){
  applyViewSize();
  addEventListener("resize",applyViewSize);
  requestAnimationFrame(loop);
- /* UI 先可用，3D 背景場景稍後再建，避免手機一開頁就卡住點不動 */
- setTimeout(function(){if(ensureThree()){try{buildBackdrop()}catch(e){}}},60);
+ /* 介紹畫面還在時不建 3D 背景（建世界＋連續渲染會搶手機主執行緒，
+    讓「開始玩」按了沒反應）；等玩家進主選單後才建。
+    若玩家在主程式載入完前就已按進主選單（介紹已隱藏），這裡補建。 */
+ if($("scr-intro").classList.contains("hidden"))scheduleBackdrop();
 }
 init();
 window.__DTM__={state:state,NET:NET,actors:function(){return actors},player:function(){return player},
